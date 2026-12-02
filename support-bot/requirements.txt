@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+openai
+chromadb
+requests
+pyyaml
+langchain==0.0.150

@@ -1,0 +1,274 @@
+# Résumé du chapitre 3 — Talking to Claude Code
+
+L’idée centrale : utiliser un agent de code efficacement ne consiste pas à lui donner des ordres, mais à lui confier des missions avec des objectifs clairs, des contraintes explicites et des critères de réussite vérifiables.
+
+Ce chapitre explique comment dialoguer avec Claude Code pour obtenir de meilleurs résultats, éviter les mauvaises décisions et garder le contrôle du développement.
+
+## 1. Un bon prompt ressemble à une demande adressée à un collègue
+
+Il existe une différence entre poser une question et demander une modification.
+
+- Questionner : comprendre l’architecture, les dépendances ou le fonctionnement d’un service.
+- Demander une action : implémenter une fonctionnalité, corriger un bug ou refactoriser du code.
+
+L’erreur classique consiste à demander simplement : « Corrige ce bug ». L’agent doit alors deviner le problème, le comportement attendu et les contraintes du projet.
+
+Un bon prompt précise plutôt :
+
+- le problème observé ;
+- le résultat attendu ;
+- les fichiers ou composants concernés ;
+- les conventions à respecter ;
+- les limites de la modification ;
+- les conditions permettant de déclarer le travail terminé.
+
+Par exemple, dans un service Spring Boot, au lieu de demander « Corrige le consumer Kafka », préciser le comportement incorrect, la gestion attendue des erreurs, les contraintes de retry et les tests à réussir.
+
+Principe fondamental : décrire le résultat attendu plutôt que dicter systématiquement l’implémentation.
+
+L’agent doit conserver une certaine liberté de conception, mais pas inventer le périmètre de la tâche.
+
+## 2. Définir précisément ce que signifie « terminé »
+
+Un agent doit savoir comment reconnaître la réussite de sa mission.
+
+Les critères de réussite (success conditions) peuvent être :
+
+- une API retourne le bon code HTTP ;
+- un message Kafka est traité correctement ;
+- une migration possède une stratégie de retour arrière ;
+- une commande de test réussit ;
+- certains fichiers restent inchangés.
+
+Il faut également expliquer les contraintes de conception en donnant leur raison.
+
+Par exemple, « garde le contrôleur léger pour que la logique métier puisse être testée sans démarrer la couche web » est plus utile que « ne mets pas de logique dans le contrôleur ».
+
+La première formulation indique non seulement ce qu’on attend, mais aussi pourquoi. L’agent peut alors appliquer le même principe à des situations qui ne sont pas explicitement mentionnées.
+
+## 3. Faire une passe de clarification avant de modifier le code
+
+Le chapitre recommande de séparer la compréhension de l’action.
+
+Au lieu de demander directement une modification complexe, commencer par poser des questions :
+
+- Où se trouve l’état d’authentification ?
+- Comment fonctionne actuellement le traitement ?
+- Quelles options d’implémentation sont possibles ?
+
+Ensuite, avant une modification importante, demander à l’agent :
+
+- Avez-vous des questions ?
+- Est-ce que j’ai oublié quelque chose ?
+- Existe-t-il d’autres approches pertinentes ?
+
+Cette étape est particulièrement utile pour les migrations, les refactorisations multi-fichiers ou les changements qui touchent plusieurs services.
+
+L’objectif n’est pas de multiplier les questions inutilement, mais de faire émerger les ambiguïtés avant qu’elles ne se transforment en code.
+
+## 4. Demander à l’agent d’être sceptique
+
+L’auteur souligne un défaut possible des modèles : ils peuvent être trop confiants ou trop prompts à approuver les idées de l’utilisateur.
+
+Pour obtenir une analyse plus rigoureuse, il recommande des demandes comme :
+
+- « Explique-moi cette décision comme si j’étais sceptique. »
+- « Présente les compromis comme à un Tech Lead exigeant. »
+- « Quels sont les arguments contre cette solution ? »
+
+Cela permet d’examiner les compromis, les risques, les hypothèses et les alternatives avant d’accepter une proposition.
+
+Attention toutefois : demander à l’agent de défendre le point de vue opposé permet d’explorer une autre perspective, mais ne garantit pas que cette perspective soit juste.
+
+L’auteur rappelle aussi que le travail agentique accumule les décisions à prendre. Le risque est de finir par accepter les résultats sans les évaluer, par fatigue ou par manque de temps.
+
+Le jugement technique reste une responsabilité humaine.
+
+## 5. Donner à Claude Code les bons fichiers
+
+Claude Code peut explorer un dépôt, mais il est souvent plus efficace de lui indiquer directement les fichiers concernés avec la syntaxe `@`.
+
+Exemple :
+
+```
+Review @src/routes/auth.js and @src/lib/validators.js.
+
+Explain the smallest fix before editing.
+```
+
+Cela aide l’agent à se concentrer sur le bon contexte et évite des recherches inutiles.
+
+Pour un grand dépôt Java, la même approche consiste à pointer vers le contrôleur, le service, le consumer Kafka ou la classe de configuration concernés, plutôt que de demander une exploration générale à chaque fois.
+
+## 6. Maîtriser les commandes essentielles
+
+Le chapitre présente plusieurs commandes de Claude Code. Elles évoluent selon les versions, mais les concepts restent utiles.
+
+| Commande       | Utilité                                                           |
+| -------------- | ----------------------------------------------------------------- |
+| `/help`        | Découvrir les commandes disponibles                               |
+| `/clear`       | Commencer une nouvelle conversation                               |
+| `/compact`     | Résumer une longue conversation pour libérer du contexte          |
+| `/context`     | Examiner l’utilisation de la fenêtre de contexte                  |
+| `/plan`        | Préparer une modification avant de l’exécuter                     |
+| `/code-review` | Revoir les changements récents pour détecter des problèmes        |
+| `/simplify`    | Rechercher des possibilités de simplification et de réutilisation |
+| `/goal`        | Définir l’objectif poursuivi par la session                       |
+| `/btw`         | Poser une question secondaire sans détourner la tâche principale  |
+| `/resume`      | Reprendre une session précédente                                  |
+
+Deux commandes méritent une attention particulière.
+
+`/code-review` et `/simplify` ne sont pas équivalentes. La première recherche notamment des défauts de correction ; la seconde vise davantage le nettoyage et la simplification.
+
+`/btw` est utile lorsqu’on veut demander pourquoi l’agent a choisi une bibliothèque ou une approche, sans interrompre le travail en cours.
+
+## 7. Adapter l’effort au niveau de difficulté
+
+Claude Code propose différents niveaux d’effort de raisonnement. Le principe décrit par l’auteur est simple : plus l’effort est élevé, plus l’agent peut explorer et raisonner longtemps, avec un coût potentiel supérieur en temps et en tokens.
+
+| Type de tâche                                           | Effort conseillé selon la logique du chapitre |
+| ------------------------------------------------------- | --------------------------------------------- |
+| Modification simple et bien définie                     | Faible à moyen                                |
+| Fonctionnalité classique avec quelques dépendances      | Élevé                                         |
+| Problème complexe, architecture ou diagnostic difficile | Très élevé                                    |
+
+Deux erreurs sont possibles :
+
+- un effort insuffisant produit une analyse superficielle d’un problème complexe ;
+- un effort excessif fait perdre du temps sur une tâche triviale et peut favoriser le surdéveloppement.
+
+L’idée n’est donc pas d’utiliser systématiquement le niveau maximal, mais de l’ajuster au risque et à la difficulté.
+
+## 8. Comprendre que l’agent travaille en boucle
+
+Dans Claude Code, un outil ne désigne pas uniquement Git, Docker ou Maven. Lire un fichier, modifier du code, lister un répertoire, exécuter une commande shell ou appeler un outil MCP constituent également des opérations d’outillage.
+
+Le fonctionnement est itératif :
+
+1. L’agent analyse la situation.
+2. Il appelle un outil.
+3. Il observe le résultat.
+4. Il adapte son raisonnement et choisit la prochaine action.
+
+Cela signifie que l’utilisateur peut encore orienter le travail pendant son exécution, en apportant une précision ou une nouvelle contrainte.
+
+Cette possibilité de pilotage progressif est importante : une mission complexe n’est pas nécessairement un prompt initial suivi d’une longue attente.
+
+## 9. Utiliser Claude Code en dehors d’une conversation interactive
+
+Le chapitre présente également le mode headless, qui permet de lancer Claude Code avec un prompt, d’obtenir le résultat, puis de quitter.
+
+Exemple :
+
+```
+claude -p "Explain this function"
+```
+
+On peut aussi transmettre un diff à analyser :
+
+```
+git diff -- src | claude -p "Review this diff for likely bugs"
+```
+
+Cela permet d’intégrer l’agent dans des scripts et des workflows d’automatisation, notamment pour la revue de code.
+
+L’auteur mentionne également la reprise d’une conversation avec `--continue` et la restauration d’une session avec `--resume`.
+
+Le principe est important : un agent de code peut être à la fois un partenaire interactif et une brique d’automatisation.
+
+## 10. Planifier avant d’exécuter
+
+Le Plan Mode évite que l’agent passe directement à la modification des fichiers alors que l’approche n’a pas encore été validée.
+
+Il permet d’examiner :
+
+- les fichiers qui seront modifiés ;
+- les étapes de réalisation ;
+- les commandes à exécuter ;
+- les risques et les choix techniques.
+
+C’est particulièrement utile pour les changements multi-fichiers, les migrations, les refactorisations importantes et les sujets peu familiers.
+
+Le chapitre recommande aussi de demander plusieurs approches avant d’en choisir une.
+
+Par exemple, pour modifier le schéma d’une base PostgreSQL, une modification directe peut convenir à une petite table avec une fenêtre de maintenance. Pour une grande table fortement sollicitée, une stratégie expand-contract peut être préférable, même si elle nécessite plusieurs déploiements.
+
+Le but est de comprendre les compromis avant d’approuver le plan.
+
+## 11. Personnaliser le style de réponse
+
+Claude Code propose des styles de sortie qui influencent la manière dont il répond et accompagne le travail.
+
+Le chapitre présente notamment :
+
+- Default : comportement habituel d’assistance au développement.
+- Proactive : privilégie l’action et limite les interruptions.
+- Explanatory : explique davantage les décisions.
+- Learning : favorise un mode collaboratif et pédagogique.
+
+L’auteur montre aussi comment définir un style personnalisé de type Skeptical Senior Engineer : challenger les hypothèses, demander des preuves, examiner les risques et distinguer « ça fonctionne » de « c’est prêt pour la production ».
+
+Pour un Tech Lead, ce style est particulièrement pertinent lors des revues d’architecture et des changements sensibles.
+
+## 12. Comprendre et préserver le contexte
+
+Claude Code conserve l’historique d’une session pour que chaque nouvelle demande tienne compte des précédentes. Mais les informations accumulées occupent de la place dans la fenêtre de contexte.
+
+Lorsque celle-ci se remplit, la conversation peut être compactée, ce qui peut faire perdre des détails.
+
+L’auteur conseille de gérer le contexte activement :
+
+- utiliser `/clear` lorsqu’on passe à une tâche sans rapport ;
+- utiliser `/compact` pour poursuivre une longue tâche en conservant les éléments importants ;
+- vérifier le contexte avec `/context` ;
+- sauvegarder les décisions durables dans des fichiers du projet.
+
+Le chapitre suivant approfondit cette gestion du contexte et la mémoire projet.
+
+## Mise en pratique pour tes services Spring Boot et Kafka
+
+Voici la méthode que je retiendrais pour un Tech Lead travaillant avec des agents de développement.
+
+1\. Comprendre
+
+Demander à l’agent d’expliquer le fonctionnement actuel du service, le chemin d’exécution et les dépendances, sans modifier le code.
+
+2\. Clarifier et planifier
+
+Définir les comportements attendus, les contraintes de compatibilité, les risques et les fichiers concernés. Faire proposer les alternatives avant de choisir.
+
+3\. Implémenter
+
+Autoriser les modifications après validation du plan et demander à l’agent de respecter les conventions existantes.
+
+4\. Vérifier
+
+Exécuter compilation, tests et contrôles pertinents, puis demander une revue critique des changements.
+
+### Prompt réutilisable
+
+Je souhaite faire évoluer ce microservice Spring Boot / Kafka.
+
+Avant toute modification :
+
+1. Analyse le fonctionnement actuel et identifie les fichiers pertinents.
+2. Distingue les faits vérifiés des hypothèses.
+3. Identifie les comportements métier à préserver, les cas limites et les risques de régression.
+4. Propose les différentes approches possibles et explique leurs compromis.
+5. Définis les critères de réussite, notamment les tests et les contrôles nécessaires.
+6. Signale les ambiguïtés et pose-moi les questions indispensables.
+
+Ne modifie aucun fichier avant que nous ayons validé le plan.
+
+Après validation, réalise la modification minimale adaptée à l'objectif, exécute les vérifications pertinentes et effectue une revue critique du diff. Explique les résultats obtenus et les risques qui restent.
+
+## Les cinq enseignements essentiels
+
+1. Un prompt efficace décrit le problème, le résultat attendu et les contraintes.
+2. Comprendre d’abord, modifier ensuite : séparer exploration et implémentation réduit les erreurs fondées sur de mauvaises hypothèses.
+3. Le Plan Mode et les questions de clarification sont des outils de pilotage, particulièrement pour les changements risqués.
+4. Le niveau d’effort doit être adapté à la complexité, pas systématiquement réglé au maximum.
+5. L’agent accélère le travail, mais ne remplace pas le jugement du développeur. Il faut continuer à examiner les décisions, les preuves et les résultats.
+
+Le message du chapitre est que la qualité du développement agentique dépend autant de la manière dont on dirige l’agent que de ses capacités techniques. Le chapitre 4 prolonge cette approche en montrant comment les tests et la mémoire projet rendent le travail produit plus fiable et plus facile à poursuivre.

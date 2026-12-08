@@ -1,0 +1,241 @@
+En tant que Tech Lead Java / Spring Boot / Kafka, je te conseille de retenir une idée fondamentale de ces deux premiers chapitres :
+
+Ton rôle n'est plus seulement de garantir la qualité du code produit par ton équipe. Tu dois organiser la manière dont ton équipe et les agents IA conçoivent, produisent, vérifient et font évoluer le logiciel.
+
+L'objectif n'est pas que chaque développeur utilise l'IA pour coder plus vite. C'est que l'équipe livre des fonctionnalités plus rapidement sans dégrader la fiabilité, la sécurité, la maintenabilité et la maîtrise technique du système.
+
+Voici comment traduire les enseignements du chapitre 1 en pratiques concrètes de Tech Lead.
+
+# 1. Ce que tu dois retenir personnellement
+
+1\. La qualité de la direction compte davantage que la vitesse de génération
+
+L'agent peut produire une implémentation impressionnante tout en répondant au mauvais besoin. Ta valeur réside dans ta capacité à définir le résultat attendu, les contraintes et les critères d'acceptation.
+
+2\. La méthode doit être proportionnelle aux risques
+
+Un script interne ne mérite pas le même processus qu'un consumer Kafka qui pilote une saga métier ou qu'un service exposant des données sensibles.
+
+3\. Tu restes responsable de ce qui est livré
+
+Le fait que l'agent ait écrit le code, ajouté les tests ou validé sa propre modification ne constitue pas une preuve suffisante. Il faut des contrôles indépendants et des éléments vérifiables.
+
+4\. La revue doit porter sur le système, pas uniquement sur le diff
+
+Une modification locale peut introduire une régression dans un autre service, un problème de concurrence, un changement de contrat d'API ou une incohérence dans une saga.
+
+5\. Tu dois développer le jugement technique de l'équipe
+
+Un bon Tech Lead ne se contente pas de corriger les résultats de l'IA. Il apprend aux développeurs à comprendre pourquoi une solution est bonne, quels compromis elle implique et comment la vérifier.
+
+# 2. Ce que tu dois appliquer dans ton équipe
+
+Je mettrais en place cinq pratiques, dans cet ordre.
+
+## Pratique 1 — Définir une méthode de travail agentique commune
+
+Avant de demander à l'agent de coder, le développeur doit expliciter le besoin et les conditions de réussite.
+
+Adopte cette boucle pour les tâches significatives :
+
+1\. Cadrer
+
+Définir le besoin métier, les contraintes techniques, les cas limites et les critères d'acceptation.
+
+2\. Explorer
+
+Demander à l'agent d'analyser le code existant, les dépendances, les tests et les conventions avant toute modification.
+
+3\. Concevoir
+
+Pour les changements risqués, obtenir une proposition de conception et examiner ses compromis avant l'implémentation.
+
+4\. Implémenter
+
+Laisser l'agent modifier le code par étapes cohérentes, avec des tests pertinents.
+
+5\. Vérifier
+
+Examiner les changements, exécuter les contrôles automatisés et demander une seconde revue indépendante des modifications.
+
+Cette méthode n'a pas vocation à transformer chaque petite tâche en processus lourd. Elle sert à augmenter le niveau de contrôle quand les conséquences d'une erreur augmentent.
+
+## Pratique 2 — Adapter le niveau de contrôle au risque
+
+Reprends le modèle doghouse / cabin / skyscraper pour définir les attentes de ton équipe.
+
+| Niveau     | Exemples dans ton contexte                                                 | Contrôles attendus                                                                                                  |
+| ---------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Doghouse   | Script ponctuel, génération de données de test                             | Vérification rapide, exécution locale                                                                               |
+| Cabin      | Nouvelle fonctionnalité Spring Boot, endpoint REST, évolution d'un service | Tests unitaires et d'intégration, revue du diff, respect de l'architecture                                          |
+| Skyscraper | Saga distribuée, changement de contrat Kafka, sécurité, migration critique | Analyse d'impact interservices, tests de résilience, sécurité, observabilité, CI/CD et validation humaine renforcée |
+
+Ces niveaux sont une adaptation pratique du modèle du livre, pas une classification officielle.
+
+Point important : le niveau de contrôle dépend du risque, pas de la taille du diff. Une modification de deux lignes qui contourne une autorisation peut être bien plus dangereuse qu'une refactorisation de plusieurs centaines de lignes.
+
+## Pratique 3 — Faire de la revue une validation du raisonnement
+
+Ne demande pas uniquement à l'agent : « Relis ton code et vérifie qu'il est correct. »
+
+Demande-lui d'examiner les changements selon plusieurs angles, par exemple :
+
+- Respect des exigences et des invariants métier.
+- Cohérence avec les conventions et l'architecture existantes.
+- Gestion des erreurs et des cas limites.
+- Risques de sécurité et de concurrence.
+- Couverture des tests et scénarios manquants.
+- Conséquences sur les performances et l'exploitation.
+
+Pour un changement Kafka, ajoute les questions qui comptent réellement : doublons, idempotence, retry, ordre des événements, gestion des erreurs, backpressure et conséquences d'un redémarrage.
+
+L'agent peut t'aider à détecter ces problèmes, mais ses conclusions doivent être corroborées par des tests, l'analyse du code et, lorsque nécessaire, des mesures.
+
+## Pratique 4 — Capitaliser sur les connaissances du projet
+
+Un agent ne doit pas redécouvrir les mêmes conventions à chaque session.
+
+Construis progressivement un référentiel partagé qui contient :
+
+- Les règles d'architecture et les frontières entre modules.
+- Les conventions Java et Spring Boot.
+- Les stratégies de test.
+- Les règles de gestion des erreurs et des événements Kafka.
+- Les exigences de sécurité et d'observabilité.
+- Les commandes de build, de test et de vérification.
+- Les contraintes métier qui ne doivent jamais être violées.
+
+Avec Claude Code, cela peut notamment prendre la forme d'un `CLAUDE.md`, complété si nécessaire par des skills spécialisés.
+
+Le principe est transférable à Mistral Vibe ou à un autre agent : les règles importantes doivent être explicites, réutilisables et vérifiables, et non uniquement présentes dans la tête du Tech Lead.
+
+## Pratique 5 — Mesurer la valeur réelle de l'IA
+
+Ne mesure pas seulement le nombre de lignes générées ou le nombre de tickets terminés.
+
+Je suivrais plutôt ces indicateurs :
+
+| Indicateur                             | Question à laquelle il répond                                  |
+| -------------------------------------- | -------------------------------------------------------------- |
+| Délai de livraison                     | Livrons-nous réellement plus vite ?                            |
+| Taux de réussite CI au premier passage | Les changements sont-ils plus souvent corrects dès le départ ? |
+| Défauts après livraison                | L'accélération dégrade-t-elle la qualité ?                     |
+| Temps de revue humaine                 | Le gain de développement n'est-il pas absorbé par la revue ?   |
+| Reprises et corrections                | Combien de travail généré faut-il finalement refaire ?         |
+| Maintenabilité                         | Le code reste-t-il compréhensible et modifiable ?              |
+
+Établis une mesure de départ avant de conclure que l'IA améliore la productivité. Ces indicateurs sont des recommandations pratiques, pas des résultats démontrés par le chapitre.
+
+# 3. Ce que tu dois recommander à tes développeurs
+
+Je te conseille de formaliser six règles d'équipe.
+
+Règle 1 — Comprendre avant de modifier
+
+L'agent commence par explorer le projet. Pas de refonte ou de réécriture automatique avant d'avoir compris les conventions et les contraintes existantes.
+
+Règle 2 — Définir le résultat attendu
+
+Chaque demande significative précise le comportement attendu, les contraintes et la manière de vérifier le résultat.
+
+Règle 3 — Ne pas confondre tests générés et preuve de correction
+
+Vérifier que les tests couvrent les vrais risques métier. Un test peut passer tout en validant un comportement incorrect.
+
+Règle 4 — Relire ce que l'on livre
+
+Chaque développeur reste capable d'expliquer les changements, leurs compromis et leurs conséquences.
+
+Règle 5 — Réexaminer les changements importants
+
+Après une évolution complexe, effectuer une seconde revue ciblée sur les régressions, les effets indirects et les nouveaux risques.
+
+Règle 6 — Utiliser le parallélisme à bon escient
+
+Déléguer les analyses indépendantes à plusieurs agents si cela apporte de la valeur. Éviter les modifications concurrentes sur les mêmes fichiers et les tâches interdépendantes.
+
+Je recommanderais aussi de ne pas imposer l'IA partout. Pour une modification triviale, un développeur expérimenté peut écrire directement le code plus efficacement. L'agent est intéressant lorsqu'il réduit le travail total, améliore l'analyse ou facilite une tâche complexe.
+
+# 4. Ce que tu dois mettre en valeur dans ton rôle de Tech Lead
+
+C'est probablement le point le plus important pour ton évolution professionnelle.
+
+La valeur de ton rôle va progressivement se déplacer de la production et de la correction du code vers la capacité à concevoir un système de développement fiable, humain et agentique.
+
+Avant — valeur principalement visible
+
+Expertise d'implémentation
+
+Résoudre les problèmes techniques complexes, écrire du code de qualité, débloquer les développeurs et effectuer les revues.
+
+Maintenant — valeur à développer
+
+Pilotage technique augmenté par l'IA
+
+Définir les standards, orienter les agents, arbitrer les conceptions, contrôler les résultats, organiser la collaboration et améliorer continuellement la méthode de travail.
+
+Concrètement, mets en valeur cinq compétences :
+
+1. Architecture et arbitrage : savoir décider entre plusieurs solutions et expliciter les compromis.
+2. Décomposition du travail : transformer un besoin ambigu en tâches vérifiables et éventuellement parallélisables.
+3. Ingénierie de la qualité : construire des contrôles qui rendent les erreurs détectables plutôt que de compter uniquement sur la vigilance humaine.
+4. Transmission : faire progresser les développeurs pour qu'ils puissent challenger les résultats de l'IA.
+5. Amélioration du système de développement : mesurer les résultats et faire évoluer les pratiques de l'équipe.
+
+Ce sont des compétences particulièrement pertinentes pour évoluer vers un rôle de référent technique transverse ou d'architecte applicatif.
+
+# 5. Ce que tu dois transmettre à l'équipe
+
+Je transmettrais un message simple lors d'une réunion technique.
+
+**Notre objectif avec le développement agentique**
+
+L'IA doit nous permettre de livrer plus efficacement, mais pas au détriment de la qualité de nos services.
+
+Nous allons utiliser les agents pour accélérer l'exploration du code, la conception, l'implémentation, les tests et les revues. En contrepartie, nous devons être plus explicites sur nos exigences, nos contraintes d'architecture et nos critères de validation.
+
+Trois principes guideront notre approche :
+
+1. **L'agent produit, le développeur reste responsable.** Chacun doit comprendre et pouvoir expliquer les changements qu'il livre.
+2. **Le niveau de contrôle dépend du risque.** Une modification critique exige davantage de vérifications qu'un prototype.
+3. **Nous cherchons à améliorer le logiciel, pas à maximiser le volume de code généré.** La maintenabilité, la sécurité et la fiabilité restent des critères de réussite.
+
+Nous allons expérimenter, partager les bonnes pratiques et mesurer les résultats. L'objectif est de construire une équipe capable de travailler efficacement avec l'IA tout en conservant une forte maîtrise technique.
+
+## 6. Plan d'action sur les 30 prochains jours
+
+## Checklist de mise en œuvre
+
+0/4
+
+Semaine 1 · Tech Lead
+
+Établir le cadre
+
+Choisir un service pilote, identifier les risques et définir les critères de qualité. Documenter les conventions essentielles du projet.
+
+Semaine 2 · Tech Lead + développeurs
+
+Tester la méthode
+
+Faire appliquer la boucle cadrage → exploration → conception → implémentation → validation sur deux ou trois tickets représentatifs.
+
+Semaine 3 · Équipe
+
+Capitaliser
+
+Créer un guide de pratiques agentiques, enrichir les instructions du projet et formaliser une checklist de revue adaptée au risque.
+
+Semaine 4 · Tech Lead
+
+Évaluer et partager
+
+Comparer les résultats avec la situation de départ, relever les erreurs récurrentes et présenter les apprentissages à l'équipe.
+
+## Ma recommandation finale
+
+Ne cherche pas à devenir simplement le Tech Lead qui maîtrise le mieux Claude Code ou Mistral Vibe.
+
+Cherche à devenir le Tech Lead qui sait concevoir une méthode de développement agentique adaptée aux risques, la faire adopter par son équipe et démontrer qu'elle améliore les résultats.
+
+C'est ce qui distingue l'utilisation individuelle d'un outil IA de la transformation durable de l'ingénierie logicielle d'une équipe.

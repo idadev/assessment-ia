@@ -1,0 +1,239 @@
+# Résumé du chapitre : de l’idée au Pull Request avec Claude Code
+
+## 1. L’idée centrale du chapitre
+
+Le développement agentique ne consiste pas simplement à demander à Claude Code de générer du code. Il consiste à mettre en place un processus complet, contrôlé et vérifiable, qui transforme une idée en Pull Request prête à être examinée par un humain.
+
+Le workflow suit toujours la même logique :
+
+1\. Issue / Besoin
+
+Définir le problème et le périmètre
+
+2\. Spécification
+
+Définir ce que signifie « terminé »
+
+3\. Plan
+
+Analyser le code et identifier les impacts
+
+4\. Implémentation
+
+Laisser l’agent réaliser le changement cadré
+
+5\. Vérification
+
+Tests, lint, build, CI et analyse des risques
+
+6\. Pull Request
+
+Présenter les changements, les preuves et les risques à un humain
+
+Le rôle de l’agent : produire du code et exécuter les vérifications.
+
+Le rôle du développeur : donner la direction, définir les contraintes, vérifier les résultats et prendre les décisions importantes.
+
+## 2. Commencer par réduire le périmètre
+
+L’exemple du chapitre concerne MockHub, une application dont le parcours de paiement devait être amélioré.
+
+L’idée initiale comprenait six améliorations : indicateur de progression, récapitulatif de commande, formulaire de paiement, animation de chargement, confirmation et aperçu d’e-mail.
+
+Au lieu de demander à Claude Code de tout développer, l’auteur choisit une seule fonctionnalité : ajouter une étape de récapitulatif de commande avant le paiement.
+
+C’est le principe du smallest useful slice : le plus petit changement utile, réalisable et vérifiable indépendamment.
+
+Pourquoi est-ce important ?
+
+- Moins de fichiers et de comportements à modifier.
+- Des tests plus simples à écrire et à interpréter.
+- Des risques plus faciles à maîtriser.
+- Une revue de code plus rapide.
+
+Une demande vague comme « améliore le checkout » devient donc une tâche précise et bornée.
+
+## 3. Définir le résultat attendu avec Design by Contract
+
+Avant de coder, Claude Code doit produire une spécification de travail (working spec).
+
+Le chapitre s’appuie sur le Design by Contract (DbC), qui distingue quatre éléments.
+
+| Élément           | Question à poser                                                | Exemple                                                          |
+| ----------------- | --------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Postconditions    | Que doit-on obtenir à la fin ?                                  | Une page de récapitulatif avant le paiement.                     |
+| Preconditions     | Quelles conditions doivent être réunies pour commencer ?        | Le panier et le parcours de paiement existants sont disponibles. |
+| Invariants        | Qu'est-ce qui doit rester vrai pendant et après le changement ? | Le serveur reste responsable du calcul final des montants.       |
+| Critères négatifs | Qu'est-ce qui ne doit surtout pas arriver ?                     | Ne pas modifier les API publiques ni le parcours MCP/ACP.        |
+
+La distinction entre les invariants et les critères négatifs est surtout pratique : les premiers expriment les propriétés à préserver, les seconds interdisent explicitement certains comportements.
+
+### Pourquoi définir les postconditions en premier ?
+
+Parce que l’agent doit connaître l’état final attendu, plutôt que suivre aveuglément une liste d’instructions.
+
+Le plan peut évoluer et l’implémentation révéler de nouveaux problèmes. En revanche, les critères de réussite restent un point de référence pour vérifier si le travail est réellement terminé.
+
+Le chapitre insiste aussi sur un point : une spécification n’est pas un document définitif à figer. Elle doit évoluer lorsque le code et les tests apportent de nouvelles informations.
+
+## 4. Planifier avant d’implémenter
+
+Le plan permet de vérifier que Claude Code comprend le code existant, les contraintes d’architecture et le périmètre du changement.
+
+Dans l’exemple, l’agent découvre qu’un composant de récapitulatif existe déjà. Le véritable besoin n’est donc pas de créer un composant entièrement nouveau, mais d’en faire une étape obligatoire du parcours utilisateur.
+
+Le plan doit identifier :
+
+- Les fichiers et composants à modifier.
+- Les tests à ajouter.
+- Les effets éventuels sur le backend et les API.
+- Les contrôles CI et les documents concernés.
+- Les risques et les conséquences sur la maintenance.
+
+Un point essentiel : le développeur doit pouvoir corriger le plan avant que l’agent ne commence à coder.
+
+Dans MockHub, le choix humain consiste à créer une véritable route `/checkout/review`, distincte de `/checkout`, plutôt qu’un simple changement d’état dans une page.
+
+Le résultat attendu est le suivant :
+
+1. Le panier mène à la page de récapitulatif.
+2. L’utilisateur peut revenir au panier sans perdre son contenu.
+3. Il peut ensuite accéder au paiement.
+4. L’accès direct au paiement redirige vers le récapitulatif si le panier n’a pas été validé.
+
+Le backend reste inchangé.
+
+## 5. Vérifier le code avec des preuves
+
+Un code généré n’est pas terminé simplement parce qu’il compile ou que l’agent affirme avoir fini.
+
+La vérification doit correspondre aux risques et au périmètre du changement.
+
+Dans l’exemple, les contrôles comprennent :
+
+- Tests unitaires et tests frontend.
+- Tests de parcours avec Playwright.
+- Vérification TypeScript et ESLint.
+- Build frontend.
+- Tests backend.
+- Vérification du diff Git.
+
+Les résultats obtenus pour cette fonctionnalité étaient notamment :
+
+465 tests frontend réussis
+
+Lint, vérification TypeScript et build réussis, avec un avertissement existant sur la taille du bundle.
+
+17 vérifications Playwright réussies
+
+Un test était ignoré, comme auparavant.
+
+Tests backend réussis
+
+Bien que le backend n’ait pas été modifié.
+
+La vérification ne porte pas uniquement sur le comportement fonctionnel. Elle doit aussi confirmer que les règles de sécurité, les API, les contrats et les comportements existants n’ont pas été dégradés.
+
+Dans cet exemple, un mécanisme fondé sur `sessionStorage` mémorise l’état du panier examiné. Il s’agit uniquement d’une protection UX : ce mécanisme n’est pas une barrière de sécurité. Le serveur reste l’autorité pour les montants et la validation du paiement.
+
+## 6. Adapter la revue de code au risque, pas au nombre de lignes
+
+C’est l’une des idées les plus importantes du chapitre.
+
+Un diff de 500 lignes n’est pas nécessairement plus dangereux qu’un diff de 10 lignes. Tout dépend de ce que ces lignes peuvent affecter.
+
+Risque élevé
+
+Authentification, autorisations, paiements, accès aux données, validation des approbations.
+
+Revue détaillée ligne par ligne, tests ciblés et éventuellement un second reviewer.
+
+Risque plus faible
+
+Refactoring CSS, code généré, réorganisation de composants sans changement de comportement sensible.
+
+Un diff plus important peut être acceptable si les résultats sont vérifiables et le changement réversible.
+
+Autre recommandation importante : lire les tests modifiés avant de lire l’implémentation.
+
+Pourquoi ? Parce qu’un agent peut rendre les tests verts en affaiblissant les assertions, en supprimant un test ou en modifiant les attentes pour qu’elles correspondent à son code.
+
+Des tests qui passent ne prouvent donc pas nécessairement que la bonne fonctionnalité a été développée.
+
+Le chapitre recommande aussi la revue croisée entre deux modèles d’IA, par exemple Claude Code et Codex, car ils peuvent détecter des problèmes différents. Cette revue reste complémentaire au jugement humain.
+
+## 7. Faire de la CI une mémoire durable du projet
+
+Les règles de validation ne doivent pas dépendre de ce que le développeur ou l’agent se rappelle.
+
+Les workflows GitHub Actions peuvent conserver les commandes de vérification, les permissions nécessaires, les tests, les artefacts et les contrôles de qualité.
+
+Cette CI devient une mémoire versionnée du projet : chaque nouvelle session d’agent peut consulter les règles communes et savoir comment prouver qu’un changement est correct.
+
+Le chapitre décrit également une skill Claude Code de préparation de Pull Request, qui vérifie notamment :
+
+- Le périmètre de la branche.
+- Le respect des règles d’architecture.
+- La présence de tests adaptés.
+- L’absence de secrets ou de permissions excessives.
+- La mise à jour de la documentation.
+- Les contrôles manquants et les risques résiduels.
+
+Cette skill peut être exécutée en mode non interactif (headless) et utilisée dans un workflow automatisé.
+
+Mais elle a une limite volontaire : elle analyse et rapporte, sans pousser le code, déployer ou fusionner la branche de sa propre initiative.
+
+## 8. Organiser le développement agentique à l’échelle d’une équipe
+
+Le chapitre compare l’adoption de l’IA au fonctionnement de l’open source.
+
+Les règles doivent être définies dans le dépôt, partagées et modifiées par Pull Request :
+
+- `CLAUDE.md` décrit les conventions et les instructions destinées aux agents.
+- `.claude/settings.json` contient les règles de permissions communes au projet.
+- Les réglages personnels restent dans la configuration locale.
+- La CI valide les changements de manière indépendante de l’environnement de chaque développeur.
+
+L’équipe doit également définir sa politique de transparence sur les contributions réalisées avec l’IA.
+
+L’objectif n’est pas de surveiller chaque action de l’agent sur chaque poste, mais de contrôler ce qui est livré, les preuves de validation et les risques associés.
+
+## 9. Le Pull Request est le véritable livrable
+
+Le commit enregistre une étape d’implémentation. La Pull Request explique pourquoi le changement mérite d’être conservé.
+
+Une bonne PR doit présenter :
+
+1. Ce qui a changé.
+2. Les limites du périmètre et ce qui n’a pas changé.
+3. Les tests et contrôles exécutés, avec leurs résultats.
+4. Les risques résiduels.
+5. Les points précis sur lesquels le reviewer doit se concentrer.
+
+L’agent peut préparer cette description à partir de l’issue, de la spécification, du diff et des résultats des tests. Le développeur doit néanmoins vérifier que chaque affirmation est exacte.
+
+Dans l’exemple, l’agent de préparation de PR a d’abord conclu que la branche n’était pas prête, car il restait des tests manquants, des ajustements de documentation et un sélecteur Playwright fragile.
+
+C’est une bonne chose : le rôle de l’automatisation est de faire ressortir les problèmes, pas de déclarer arbitrairement le travail terminé.
+
+## Ce qu’il faut retenir pour ta pratique de Tech Lead Java/Spring Boot/Kafka
+
+Les principes du chapitre se transposent directement à tes microservices et à tes développements agentiques.
+
+| Principe du chapitre      | Application concrète à tes services                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Réduire le périmètre      | Modifier un seul comportement métier ou un seul service à la fois.                                                |
+| Définir un contrat        | Spécifier les postconditions, les invariants métier et les critères négatifs avant le code.                       |
+| Planifier les impacts     | Examiner les producteurs/consommateurs Kafka, les API, la base PostgreSQL et les dépendances entre services.      |
+| Vérifier par des preuves  | Exécuter les tests unitaires, d’intégration, les tests Kafka/PostgreSQL et les contrôles CI pertinents.           |
+| Revoir selon le risque    | Examiner particulièrement les changements de transactions, d’idempotence, de sécurité et de cohérence distribuée. |
+| Capitaliser les règles    | Versionner les instructions de l’agent, les conventions d’architecture et les workflows de validation.            |
+| Garder le contrôle humain | L’agent prépare et vérifie ; le Tech Lead décide des compromis et valide la livraison.                            |
+
+### La conclusion du chapitre
+
+Le gain principal du développement agentique ne vient pas seulement de la vitesse de génération du code. Il vient de la possibilité d’automatiser une grande partie du travail mécanique tout en renforçant la qualité du processus de livraison.
+
+La règle d’or : ne fais pas confiance à un agent parce qu’il affirme avoir terminé. Fais-lui produire des preuves vérifiables que le résultat respecte le contrat défini.
+
+Le Pull Request devient alors le point de rencontre entre le travail de l’agent, les vérifications automatisées et le jugement humain. C’est ce qui permet de passer d’une utilisation individuelle de Claude Code à une véritable pratique d’ingénierie agentique à l’échelle d’une équipe.

@@ -1,0 +1,136 @@
+# Chapitre 6 — Skills et Hooks : le résumé essentiel
+
+L’objectif du chapitre est de rendre le développement agentique répétable, structuré et plus fiable. Plutôt que de réécrire les mêmes prompts et de compter sur l’agent pour ne rien oublier, on capitalise les procédures dans des Skills et on automatise les actions obligatoires avec des Hooks.
+
+## 1. Skills : capitaliser les bonnes pratiques
+
+Un Skill est un prompt structuré et réutilisable, auquel on peut ajouter des scripts, des outils, des références et des règles d’utilisation.
+
+Dans Claude Code, un Skill de projet se trouve dans `.claude/skills/nom-du-skill/SKILL.md`.
+
+Exemple de structure :
+
+```
+.claude/skills/security-review/
+├── SKILL.md
+├── references/
+└── scripts/
+```
+
+Le fichier `SKILL.md` contient des métadonnées et les instructions :
+
+```
+---
+name: security-review
+description: Analyze Java code changes for security vulnerabilities.
+---
+```
+
+La `description` est particulièrement importante : elle permet à l’agent de déterminer quand le Skill est pertinent. Une description vague risque de provoquer des déclenchements inadaptés.
+
+### Ce qu’un Skill peut faire
+
+Le chapitre présente trois usages principaux :
+
+- Formaliser une procédure : mettre à jour la documentation ou effectuer une revue de code.
+- Guider un dialogue : poser uniquement les questions nécessaires pour préciser une demande.
+- Envelopper un outil : utiliser une CLI locale ou appeler une API distante, puis interpréter les résultats en langage naturel.
+
+Les commandes personnalisées historiques (`.claude/commands/`) restent utilisables, mais le chapitre recommande les Skills pour les nouveaux workflows, car ils permettent d’organiser davantage d’éléments.
+
+Deux métadonnées méritent une attention particulière :
+
+- `disable-model-invocation: true` : réserver le déclenchement du Skill à l’utilisateur.
+- `allowed-tools` : préautoriser certains outils pour simplifier son exécution, sans constituer une sandbox ni remplacer les permissions de sécurité.
+
+Règle pratique de l’auteur : si tu as donné la même instruction trois fois, demande-toi si elle devrait devenir un Skill.
+
+## 2. Hooks : automatiser les actions qui ne doivent pas être oubliées
+
+Un Hook exécute une action à un événement précis du cycle de vie de l’agent.
+
+| Événement          | Moment                             |
+| ------------------ | ---------------------------------- |
+| `SessionStart`     | Démarrage d’une session            |
+| `UserPromptSubmit` | Soumission d’une demande           |
+| `PreToolUse`       | Avant l’utilisation d’un outil     |
+| `PostToolUse`      | Après l’utilisation d’un outil     |
+| `Notification`     | Lors d’une notification            |
+| `Stop`             | Lorsque l’agent termine sa réponse |
+
+Les événements disponibles dépendent de la version de Claude Code.
+
+Exemple du chapitre : exécuter un script de vérification du formatage après une modification de fichier.
+
+```
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-format.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Les Hooks peuvent également servir à notifier l’utilisateur lorsque l’agent a terminé ou attend une autorisation.
+
+### La distinction cruciale : orchestration et enforcement
+
+Un Hook peut rappeler une revue de code, déclencher un contrôle ou notifier l’utilisateur. Mais un contrôle confié à un autre modèle n’offre pas la même garantie qu’un test déterministe.
+
+Pour une règle critique, il faut un mécanisme réellement contraignant : permissions, règles de blocage, contrôles déterministes ou CI.
+
+L’auteur recommande des Hooks simples, rapides, explicites et limités à un périmètre clair.
+
+## 3. Sécurité et pièges à éviter
+
+Le chapitre souligne quatre risques :
+
+1. Skills tiers non audités : leurs instructions ou scripts peuvent être dangereux, notamment en présence d’injections de prompt.
+2. Trop de Skills : leurs descriptions peuvent se chevaucher et conduire l’agent à choisir le mauvais.
+3. Collisions de noms : un Skill peut entrer en conflit avec une commande existante. Les noms préfixés par un domaine ou un éditeur limitent ce risque.
+4. Fausse sécurité : les instructions d’un Skill et les contrôles fondés sur un modèle ne remplacent pas les véritables mécanismes de protection.
+
+Il vaut donc mieux quelques Skills bien délimités et bien testés qu’un catalogue volumineux difficile à maîtriser.
+
+## 4. Application à tes projets Java / Spring Boot / Kafka
+
+Voici comment traduire les concepts du chapitre dans ton contexte de Tech Lead.
+
+| Besoin                          | Mécanisme                | Exemple                                                                                                      |
+| ------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Revue de code Java              | Skill                    | Analyser les changements, les cas limites et les tests manquants.                                            |
+| Revue d’architecture            | Skill                    | Vérifier les responsabilités, les dépendances et les principes DDD/hexagonaux.                               |
+| Analyse Kafka                   | Skill                    | Examiner les partitions, le lag, la concurrence et les stratégies de retry à partir des données disponibles. |
+| Checklist avant Pull Request    | Skill                    | Vérifier les tests, la documentation, les migrations et les risques de régression.                           |
+| Formatage après modification    | Hook                     | Déclencher un contrôle après les éditions.                                                                   |
+| Protection des fichiers générés | Hook ou contrôle externe | Empêcher les modifications non autorisées.                                                                   |
+| Vérification des migrations     | Hook ou CI               | Contrôler la présence des scripts attendus.                                                                  |
+
+Je commencerais par trois Skills : `java-code-review`, `spring-boot-change` et `pre-pr-check`. Puis j’ajouterais un Hook de formatage et un contrôle déterministe pour les règles réellement obligatoires.
+
+## 5. La synthèse à retenir
+
+Skill = savoir-faire réutilisable
+
+Il indique à l’agent comment réaliser une procédure et quel résultat produire.
+
+Hook = action déclenchée automatiquement
+
+Il intervient au moment défini du cycle de vie, sans dépendre uniquement du souvenir de l’agent.
+
+Contrôle déterministe = garantie vérifiable
+
+Les règles critiques doivent être appliquées par des mécanismes adaptés, et non reposer uniquement sur les instructions ou le jugement d’un modèle.
+
+Le message central du chapitre : les Skills et les Hooks ne rendent pas nécessairement l’agent plus autonome ; ils rendent son travail plus cohérent et plus fiable.
+
+Le chapitre 7 prolonge cette idée : lorsqu’un workflow doit accéder à un système externe par une véritable interface d’intégration, on peut alors envisager MCP.

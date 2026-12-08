@@ -1,0 +1,191 @@
+# Résumé du chapitre 8 — Subagents, Agent Teams et Plugins
+
+## 1. L’idée centrale
+
+Ce chapitre explique comment dépasser les limites d’un agent unique en organisant plusieurs agents spécialisés, en parallèle ou non, pour améliorer la qualité et la vitesse du développement.
+
+L’auteur distingue quatre mécanismes principaux :
+
+- Subagents : déléguer une tâche à un agent spécialisé.
+- Agent Teams : faire collaborer plusieurs agents autonomes.
+- Git worktrees : isoler les modifications de plusieurs sessions de travail.
+- Plugins : regrouper et distribuer plusieurs extensions liées.
+
+Le principe fondamental : multiplier les agents ne suffit pas ; il faut définir précisément leurs responsabilités, leurs permissions et leurs livrables.
+
+## 2. Les subagents : des agents spécialisés
+
+Un subagent est un agent spécialisé qui travaille au sein d’une session principale, avec son propre contexte, ses instructions et ses outils autorisés.
+
+Par exemple, pour une revue de code, on peut créer :
+
+- un agent spécialisé dans la qualité des tests ;
+- un agent spécialisé dans la sécurité ;
+- un agent spécialisé dans la documentation ;
+- un agent chargé d’explorer le code sans le modifier.
+
+Explore
+
+Explore le code et recherche des informations en lecture seule.
+
+Plan
+
+Analyse le projet et aide à préparer un plan d’action.
+
+General-purpose
+
+Prend en charge des tâches complexes, éventuellement avec modification du code.
+
+Les subagents personnalisés peuvent être propres à un projet (`.claude/agents/`) ou personnels (`~/.claude/agents/`).
+
+### Les règles d’un bon subagent
+
+Il faut définir explicitement :
+
+- ce qu’il peut inspecter ;
+- s’il peut exécuter des tests ;
+- s’il peut modifier des fichiers ;
+- le format de son rapport ;
+- les preuves attendues : chemins des fichiers, commandes exécutées, résultats ;
+- ce qu’il doit laisser à l’agent principal ou à l’humain.
+
+Un subagent doit restituer des conclusions vérifiables, et non un dump de tout ce qu’il a analysé.
+
+## 3. Skills et subagents : quelle différence ?
+
+Ces deux mécanismes sont complémentaires, mais ne répondent pas au même besoin.
+
+| Mécanisme | Rôle                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| Skill     | Enseigne une procédure réutilisable à l’agent.                              |
+| Subagent  | Isole une expertise, un contexte et des permissions dans un agent distinct. |
+
+Exemple : une skill définit comment effectuer une revue d’accessibilité ; un subagent spécialisé réalise cette revue avec les outils autorisés et restitue les résultats.
+
+La skill standardise le processus. Le subagent fournit la perspective spécialisée et évite de surcharger le contexte principal.
+
+## 4. Les Agent Teams : faire collaborer plusieurs agents
+
+Contrairement aux subagents, les Agent Teams coordonnent plusieurs instances indépendantes. Chaque membre dispose de son propre contexte et de sa propre boucle de travail. Un agent principal distribue les tâches et synthétise les résultats.
+
+Ils sont particulièrement utiles pour :
+
+- réaliser plusieurs analyses indépendantes ;
+- comparer différentes hypothèses lors d’un diagnostic ;
+- développer plusieurs modules indépendants ;
+- traiter en parallèle le backend, le frontend et les tests.
+
+Ils sont moins adaptés aux tâches séquentielles, aux petits changements ou aux travaux qui touchent les mêmes fichiers.
+
+### Exemple de revue d’un projet
+
+Agent principal
+
+Distribue les tâches et synthétise les résultats
+
+Agent Tests
+
+Lecture seule
+
+Agent Sécurité
+
+Lecture seule
+
+Agent Docs
+
+Modification limitée
+
+Chaque agent restitue ses constats ; l’agent principal les consolide et les décisions sensibles restent humaines.
+
+L’auteur insiste sur un point : les agents peuvent affirmer avoir réalisé une tâche sans l’avoir réellement exécutée, ou se montrer excessivement positifs dans leurs évaluations. Leurs déclarations doivent être vérifiées à partir de preuves concrètes.
+
+Le nombre d’agents augmente les capacités, mais aussi le nombre de résultats et d’affirmations à contrôler.
+
+## 5. Le principe le plus important : définir les responsabilités
+
+Un prompt vague comme « améliore le projet » laisse trop de liberté et rend les modifications difficiles à maîtriser.
+
+Un bon prompt précise :
+
+- le rôle de chaque agent ;
+- les fichiers qu’il possède ou peut modifier ;
+- les tâches interdites ;
+- les résultats attendus ;
+- les validations nécessaires avant modification ;
+- les décisions qui doivent être remontées à l’humain.
+
+Par exemple, dans une application Spring Boot :
+
+- Agent A : revue des tests backend, sans modification ;
+- Agent B : revue de sécurité, sans modification ;
+- Agent C : documentation uniquement, avec approbation du plan avant édition.
+
+Cette séparation limite les conflits et facilite la revue finale.
+
+L’auteur résume cette idée par une formule forte : une équipe d’agents sans responsabilités définies ressemble à une réunion où chacun dispose d’un accès au terminal.
+
+## 6. Git worktrees : isoler les modifications
+
+Les `git worktrees` permettent de travailler simultanément sur plusieurs branches dans des répertoires distincts, sans multiplier les copies complètes du dépôt.
+
+Exemple :
+
+```
+git worktree add ../feature-cart feature/cart-timeout
+git worktree add ../feature-docs feature/docs-pass
+```
+
+Chaque session peut alors travailler sur sa branche, exécuter ses tests et produire ses commits indépendamment.
+
+Les worktrees sont particulièrement utiles lorsque plusieurs agents peuvent modifier du code : ils rendent les changements isolables, comparables, fusionnables ou supprimables séparément.
+
+À retenir : les Agent Teams organisent la collaboration ; les worktrees isolent les modifications. Les deux mécanismes sont complémentaires.
+
+## 7. Les plugins : empaqueter plusieurs extensions
+
+Un plugin permet de regrouper plusieurs composants réutilisables :
+
+- skills ;
+- agents ;
+- hooks ;
+- configuration de serveurs MCP ;
+- configuration LSP ;
+- scripts et paramètres par défaut.
+
+L’auteur recommande de commencer par une skill et de ne créer un plugin que lorsque plusieurs extensions liées sont suffisamment mûres pour être distribuées ensemble.
+
+Un plugin n’est donc pas simplement un agent supplémentaire : c’est un moyen de packager et partager un ensemble cohérent de capacités.
+
+## 8. Comment choisir le bon mécanisme ?
+
+Voici la grille de décision proposée par le chapitre.
+
+| Besoin                                                         | Mécanisme                     |
+| -------------------------------------------------------------- | ----------------------------- |
+| Une connaissance permanente propre au projet                   | `CLAUDE.md` ou règles ciblées |
+| Une procédure réutilisable                                     | Skill                         |
+| Un contrôle déterministe à un moment précis                    | Hook                          |
+| Une expertise isolée dans une session                          | Subagent                      |
+| Plusieurs sessions indépendantes sans coordination automatique | Sessions séparées + worktrees |
+| Plusieurs agents qui doivent communiquer et se coordonner      | Agent Team                    |
+| Plusieurs extensions à distribuer ensemble                     | Plugin                        |
+
+Il ne s’agit pas d’une progression obligatoire vers des mécanismes toujours plus complexes. La meilleure solution est celle qui répond au besoin avec le moins de complexité.
+
+## 9. Application concrète à tes projets Java / Spring Boot / Kafka
+
+Pour une équipe qui utilise Mistral Vibe ou Claude Code sur plusieurs microservices, je retiendrais une approche progressive.
+
+1. Commencer par des agents de revue en lecture seule. Créer un agent spécialisé dans la qualité des tests, un dans la sécurité et un dans les risques d’architecture. Ils doivent fournir les fichiers concernés, les preuves et les tests manquants.
+2. Définir les frontières de chaque agent. Par exemple, un agent analyse les tests du consommateur Kafka, un autre les configurations de résilience et un troisième les performances PostgreSQL. Aucun ne modifie le code de production pendant cette phase.
+3. Paralléliser uniquement les tâches indépendantes. Si plusieurs agents doivent modifier le projet, délimiter leurs fichiers et isoler leurs changements dans des branches ou worktrees distincts.
+4. Vérifier les résultats automatiquement. Tests unitaires et d’intégration, Testcontainers, analyse statique, vérification des contrats API et contrôles CI doivent confirmer le travail réellement réalisé.
+5. Packager les workflows stabilisés. Une fois les agents et les procédures éprouvés, regrouper les composants communs dans un plugin ou un ensemble d’extensions partagé entre les dépôts.
+
+## Conclusion
+
+Le chapitre enseigne surtout une discipline d’orchestration : chaque agent doit avoir une responsabilité précise, des permissions adaptées, un périmètre de travail et un résultat vérifiable.
+
+Les subagents permettent de spécialiser l’analyse ; les Agent Teams ajoutent de la coordination ; les worktrees sécurisent le travail parallèle ; les plugins facilitent le partage des extensions.
+
+Pour un Tech Lead, l’enjeu n’est pas de lancer le plus grand nombre d’agents possible. C’est de concevoir un système dans lequel leur travail est indépendant quand c’est possible, coordonné quand c’est nécessaire, vérifiable à chaque étape et toujours soumis au jugement humain.

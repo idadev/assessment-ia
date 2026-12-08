@@ -1,0 +1,195 @@
+# Résumé du chapitre 1 — The Rise of Agentic Development
+
+L’idée centrale : le développement agentique change le rôle du développeur. Au lieu d’écrire manuellement chaque ligne de code, le développeur dirige un agent IA qui peut analyser un projet, concevoir une solution, modifier plusieurs fichiers, exécuter des tests et vérifier ses résultats. La valeur du développeur se déplace vers la conception, le jugement technique et la validation.
+
+Le chapitre présente cette évolution à travers trois dimensions : comprendre l’outil, adapter la méthode de développement à la complexité du projet et faire évoluer son propre rôle.
+
+## 1. Du vibe coding au développement agentique maîtrisé
+
+L’auteur raconte comment il a utilisé Claude Code pour créer un service Spring Boot qui génère des certificats de propriété pour ses livres.
+
+Le service devait notamment :
+
+- Générer un certificat PDF intégrant une signature manuscrite.
+- Appliquer une signature numérique fondée sur des certificats X.509.
+- Ajouter un QR code permettant de vérifier le certificat.
+- Déployer le service en production.
+
+Au départ, le projet était une simple plaisanterie. L’auteur a laissé Claude Code produire rapidement une première version fonctionnelle, sans chercher immédiatement à mettre en place une architecture élaborée : c’est le vibe coding.
+
+Mais lorsque le service est devenu réellement utilisable et que des personnes ont pu en dépendre, il a fallu renforcer sa conception : séparation des responsabilités, tests, sécurité et maintenabilité.
+
+La leçon : produire rapidement un prototype est utile, mais un logiciel dont des utilisateurs dépendent nécessite une démarche plus rigoureuse. L’agent IA ne supprime pas ce besoin.
+
+## 2. Les trois niveaux de maturité d’un projet
+
+L’auteur propose un modèle simple pour déterminer le niveau de discipline nécessaire.
+
+[Cusca pentru caini talie mare, Laur, din lemn, maro, 99 x 73.5 x 97 cm | Dedeman](https://images.openai.com/static-rsc-4/8gVpJzYU73v_Uh09m4tIjlvBYGBvZ_AOI9_Rivqtl3EhgxR5-PKYi10onr5VdLSB6DJQidO8777GabF_su9hRDGIb8Hc4oEbTTSmLiSaYxHGZP3wbbm2aABjp5B9JqUHzrLZVgxba34ulsOtlqEgJUahVFTIQ5YAvmtsS_FGs2Q?purpose=inline)
+
+1\. Doghouse — le prototype
+
+Vitesse
+
+Petit projet personnel, expérimental ou temporaire. L’objectif est d'obtenir rapidement quelque chose de fonctionnel, sans investir excessivement dans l'architecture.
+
+Exemple : un script ponctuel ou une petite application personnelle.
+
+[High Performance Backyard Cabin — HSS Design Build](https://images.openai.com/static-rsc-4/Rg2hKrF5t3tEK7VKY0LTQIX452kJpL_9ZL2-2q4PoqjtSRNaC7bIR9trwKk3rQBJZpHOv7cFrwzp8U0gXRhOrVQIDyn4mnGXmS9tKQoMlEMPPfBkMIjq-SZfsAtiowEeUCFY_zyt9MpqclcYGV-VJvu7khJcAYlORi6ZZMPO83w?purpose=inline)
+
+2\. Cabin — le logiciel fiable
+
+Fiabilité
+
+Projet de taille modeste, mais suffisamment important pour nécessiter des limites de responsabilité explicites, des tests, une conception claire et des frontières de confiance.
+
+Exemple : un service Spring Boot utilisé en production par de vrais utilisateurs.
+
+[Office Building](https://images.openai.com/static-rsc-4/y1F9f5hqk3o9BIWKYk2YxZ6doEISCa33yPLUszGClQel05LOxO21n5Ah1-L20FO9iPpItlv1V8SHF6fuaqchFPjDVPSZXbVO0omIyjjU8ds5DZ-OCnlMdr98_Qp2PBhxrvLtgSSHq18m4MgQlJl-7Z6v8uoPgwnOt4CvrwOcspdXTAvkyn_IE4QqRFyvJDtj?purpose=inline)
+
+3\. Skyscraper — le système d’entreprise
+
+Coordination
+
+Projet impliquant plusieurs personnes, des processus partagés et des exigences fortes : CI/CD vérifiable, sécurité, observabilité, maintenabilité, scalabilité et workflows réutilisables.
+
+Exemple : un ensemble de services critiques maintenus par plusieurs équipes.
+
+Le critère déterminant n’est pas simplement le nombre de lignes de code. C’est surtout le niveau de responsabilité, d’exposition et de coordination nécessaire.
+
+Un petit service exposé publiquement peut demander une vraie rigueur. Inversement, un prototype personnel n’a pas besoin de toute la lourdeur d’une architecture d’entreprise.
+
+Il faut également éviter deux erreurs :
+
+- Traiter un prototype comme un système critique, en multipliant les procédures avant même d’avoir validé son utilité.
+- Traiter un système critique comme un prototype, en générant du code sans tests ni contrôles suffisants.
+
+## 3. Claude Code n’est pas simplement un chatbot
+
+Le chapitre distingue quatre notions importantes.
+
+| Notion       | Signification                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Model (LLM)  | Le moteur de raisonnement, par exemple Claude Sonnet ou Opus.                                                      |
+| Harness      | L’environnement qui fournit au modèle le contexte du projet, les outils, les permissions et la boucle d’exécution. |
+| Coding agent | Le système en action : il analyse, planifie, utilise les outils et réalise plusieurs étapes sous supervision.      |
+| Surface      | L’interface utilisée pour accéder à l’agent : terminal, IDE, application desktop ou web, par exemple.              |
+
+Claude Code est donc un harness autour d’un modèle. Il lui permet notamment de :
+
+- Lire et rechercher dans le code source.
+- Modifier des fichiers.
+- Exécuter des commandes et des tests.
+- Utiliser des services externes via MCP.
+- S’appuyer sur des instructions et un contexte de projet.
+- Demander une autorisation avant certaines actions.
+- Étendre ses capacités avec des skills, des hooks et des sous-agents.
+
+La différence avec la complétion de code classique est fondamentale.
+
+Un outil d’autocomplétion suggère principalement du code à l’endroit où tu travailles. Un agent peut comprendre un objectif, déterminer les fichiers à modifier, planifier plusieurs étapes, exécuter les actions nécessaires et vérifier le résultat.
+
+## 4. Comprendre la boucle de travail d’un agent
+
+Le fonctionnement de Claude Code repose sur un cycle itératif.
+
+1\. Définir le résultat attendu
+
+Exprimer le besoin et les critères de réussite.
+
+2\. Explorer et planifier
+
+Lire le contexte, identifier les fichiers et les étapes.
+
+3\. Agir avec les outils
+
+Modifier le code, exécuter des commandes, lancer les tests.
+
+4\. Contrôler et décider
+
+Examiner les résultats, accepter, corriger ou rejeter.
+
+Recommencer jusqu’à obtenir un résultat satisfaisant.
+
+La conversation n’est plus la finalité : elle sert à piloter le travail.
+
+Le développeur doit savoir ce qu’il veut obtenir, observer ce que fait l’agent et vérifier que les résultats correspondent bien aux exigences.
+
+## 5. Le développement agentique exige davantage de rigueur, pas moins
+
+L’auteur souligne un piège : confondre vitesse de production et productivité réelle.
+
+La maintenance représente une part importante du coût total d’un logiciel. Si l’IA permet de produire deux fois plus de code, mais génère également deux fois plus de code difficile à maintenir, le gain initial peut devenir une dette à long terme.
+
+L’objectif n’est donc pas de produire davantage de lignes, mais de réduire le coût des changements utiles tout au long de la vie du logiciel.
+
+La méthode doit évoluer avec la maturité du projet :
+
+- Doghouse : décrire le résultat, générer, vérifier que cela fonctionne.
+- Cabin : discuter de la conception, structurer le code, renforcer les tests, conserver des instructions de projet et effectuer des revues délibérées.
+- Skyscraper : ajouter la coordination entre agents, les skills réutilisables, les hooks, les intégrations MCP, les contrôles de sécurité et la discipline CI/CD.
+
+L’auteur insiste également sur deux pratiques.
+
+Refactorer plus volontiers. Puisque l’agent réduit le coût de modification du code, il devient plus facile de renommer, extraire une classe, restructurer un module ou réécrire une partie devenue inadaptée.
+
+Faire une seconde revue après un changement important. La première passe résout le problème demandé ; une seconde analyse peut révéler les problèmes introduits ou rendus visibles par cette modification.
+
+## 6. Le développeur devient davantage un concepteur et un vérificateur
+
+Le rôle humain ne disparaît pas. Il se déplace vers des compétences plus stratégiques.
+
+Le développeur doit notamment :
+
+- Définir ce que signifie une bonne solution.
+- Choisir les abstractions et les limites de responsabilité.
+- Identifier les risques et les modes d’échec.
+- Distinguer la complexité nécessaire de la complexité accidentelle.
+- Vérifier la sécurité, la qualité et la maintenabilité.
+- Décider quand il faut améliorer la conception plutôt que simplement ajouter du code.
+
+L’agent peut également devenir un tuteur intégré au travail. Plutôt que de suivre un tutoriel abstrait, tu peux lui demander pourquoi une annotation est utilisée, pourquoi un pattern a été choisi ou quelles alternatives existent dans le code que tu es en train de lire.
+
+L’auteur défend ainsi une idée importante : les principes de conception et le jugement technique deviennent encore plus précieux quand l’IA prend en charge une part croissante de l’implémentation.
+
+## 7. Vers la collaboration entre plusieurs agents
+
+Le chapitre donne un aperçu des agent teams, des équipes d’agents capables de travailler en parallèle sur des tâches distinctes.
+
+Dans son exemple, l’auteur demande à Claude Code de créer trois agents :
+
+- Un agent pour rechercher les lacunes dans les tests.
+- Un agent pour examiner les problèmes de sécurité.
+- Un agent pour améliorer la documentation.
+
+Claude Code répartit les tâches, les exécute en parallèle et synthétise les résultats.
+
+L’intérêt n’est pas simplement de multiplier les agents. C’est de pouvoir définir un objectif, répartir les angles d’analyse et récupérer une synthèse exploitable.
+
+Mais cette approche a des limites : les agents consomment chacun des tokens, et le parallélisme n’est pas adapté aux tâches fortement dépendantes ou aux modifications concurrentes des mêmes fichiers. Le chapitre précise également que cette fonctionnalité était expérimentale dans la version décrite.
+
+## Ce qu’il faut retenir
+
+Les cinq idées essentielles du chapitre sont :
+
+1. Le développeur dirige, l’agent implémente. La formulation des objectifs et la vérification prennent une place centrale.
+2. La rigueur dépend des enjeux. Prototype, logiciel fiable et système d’entreprise n’exigent pas le même niveau de discipline.
+3. La qualité prime sur le volume de code. Générer plus vite n’est utile que si le logiciel reste facile à faire évoluer.
+4. Le jugement technique devient plus important. L’IA ne remplace pas la capacité à évaluer une architecture, ses risques et ses compromis.
+5. Le travail devient itératif et potentiellement collaboratif. On peut demander une implémentation, une nouvelle revue, puis déléguer des analyses spécialisées à plusieurs agents.
+
+### Application à ton contexte Java / Spring Boot / Kafka
+
+Pour un microservice Spring Boot, l’approche suggérée par ce chapitre consiste à ne pas demander simplement à l’agent : « Implémente cette fonctionnalité ».
+
+Il vaut mieux lui donner un résultat attendu, des contraintes et des critères de validation. Par exemple, pour optimiser un consumer Kafka :
+
+- Objectif : améliorer le débit sans compromettre la cohérence des traitements.
+- Exploration : analyser le consumer, les accès PostgreSQL, la concurrence et les tests existants.
+- Conception : proposer les changements et leurs compromis avant de les implémenter.
+- Validation : exécuter les tests, examiner les erreurs et mesurer les performances.
+- Seconde revue : rechercher les régressions, problèmes de concurrence et risques opérationnels introduits par les changements.
+
+C’est le passage d’une logique de génération de code à une logique de pilotage technique d’un agent.
+
+La transition vers l’architecture ne consiste donc pas seulement à apprendre à utiliser davantage d’agents. Elle consiste à savoir définir le travail, poser les bonnes contraintes, répartir les responsabilités et juger les résultats.

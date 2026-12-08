@@ -1,0 +1,242 @@
+# Résumé du chapitre 4 — When Vibe Coding Isn’t Enough
+
+Idée centrale : une application qui fonctionne n’est pas forcément une application fiable et maintenable. Pour passer du simple prototype à un projet sur lequel on peut continuer à construire, il faut introduire des tests automatisés, une architecture testable et une mémoire projet durable pour l’agent de code.
+
+Le chapitre illustre cette évolution avec Claude Code et une petite application JavaScript, mais les principes s’appliquent directement aux projets Java/Spring Boot.
+
+## 1. Une démo n’est pas un test
+
+L’auteur part d’une application fonctionnelle : un outil qui affiche des paroles ligne par ligne et mémorise la position de l’utilisateur.
+
+Vérifier manuellement qu’un bouton fonctionne prouve seulement que l’application a fonctionné une fois. Cela ne garantit pas que les cas limites ou les erreurs sont correctement gérés.
+
+Il recommande de tester trois catégories de comportements :
+
+- Happy path : le scénario nominal fonctionne.
+- Sad path : les erreurs prévisibles sont correctement gérées.
+- Unexpected path : les cas limites et les entrées inattendues ne provoquent pas de comportement incorrect.
+
+Dans l’application, il faut notamment tester le passage à la ligne suivante, le retour à la première ligne en fin de liste et la récupération d’une position sauvegardée invalide. En revanche, écrire des tests unitaires pour chaque détail CSS n’apporte pas nécessairement de valeur.
+
+À retenir : tester ce qui doit être fiable, pas systématiquement chaque ligne de code.
+
+## 2. La testabilité révèle les problèmes d’architecture
+
+Au départ, toute l’application se trouve dans un unique fichier HTML : présentation, gestion des clics, navigation, accès à `localStorage` et mises à jour du DOM.
+
+Cette organisation fonctionne, mais rend les tests difficiles. Pour tester une règle simple, il faut charger la page, simuler un clic et inspecter le DOM.
+
+L’auteur formule une idée importante :
+
+> Si le code est difficile à tester, c’est probablement qu’il est aussi difficile à utiliser correctement par d’autres composants.
+
+La solution consiste à extraire les responsabilités dans des modules distincts.
+
+`main.js` — Interface
+
+Écoute les événements, met à jour le DOM et relie les composants.
+
+`lineTrainer.js`
+
+Navigation, index courant, retour au début.
+
+`storage.js`
+
+Chargement et sauvegarde de la position.
+
+Tests unitaires Vitest
+
+Vérifient directement les règles, sans avoir besoin d’ouvrir un navigateur.
+
+Deux principes ressortent :
+
+- Séparation des responsabilités : chaque module a un rôle clair.
+- Injection des dépendances : au lieu d’accéder directement à `localStorage`, le module de persistance reçoit un objet de stockage en paramètre. Les tests peuvent alors utiliser un faux stockage.
+
+L’agent ne se contente donc pas d’ajouter des tests : il peut proposer une refactorisation qui rend le code plus propre.
+
+## 3. Le rôle du développeur : guider l’agent et vérifier ses résultats
+
+L’auteur montre qu’une demande comme « ajoute des tests » peut conduire Claude Code à proposer une architecture différente de celle attendue.
+
+Il faut alors préciser les contraintes : conserver le comportement du navigateur, ne pas ajouter de framework et séparer explicitement navigation, persistance et interface.
+
+La démarche recommandée est la suivante :
+
+1. Demander les tests prévus avant toute modification. Cela permet de vérifier que l’agent a compris les comportements attendus.
+2. Laisser l’agent proposer une refactorisation, tout en cadrant les choix d’architecture nécessaires.
+3. Lancer réellement les tests. Ne pas supposer que l’agent les a exécutés parce qu’il a écrit les fichiers de test.
+4. Analyser les échecs et corriger leur cause. Un test peut devenir vert parce que le code est corrigé, mais aussi parce que le test a été affaibli.
+5. Faire une seconde revue globale. Une fois la tâche locale terminée, rechercher les problèmes de conception, d’accessibilité, de gestion d’état et les lacunes de couverture.
+
+L’auteur insiste sur un point : demander à l’agent d’expliquer la cause probable d’un échec avant de le corriger aide à comprendre le problème plutôt que de simplement masquer le symptôme.
+
+### La boucle de travail à retenir
+
+Observer le problème
+
+Comprendre la cause
+
+Appliquer la correction minimale
+
+Relancer les vérifications
+
+Vérifier que la condition de réussite est satisfaite
+
+L’agent peut automatiser cette boucle, mais c’est le développeur qui définit la condition réelle de réussite.
+
+Le chapitre évoque également `/loop` pour répéter une demande à intervalles définis et `/goal` pour nommer un objectif. Ces mécanismes ne déterminent pas, à eux seuls, quand le travail est réellement terminé.
+
+## 4. Quelle couverture de tests viser ?
+
+L’auteur ne recommande pas une couverture de 100 % à tout prix.
+
+Une couverture élevée peut encourager des tests fragiles, trop liés à l’implémentation et qui rendent les refactorisations plus difficiles.
+
+Il vise environ 80 % de couverture dans l’exemple et cite SonarCloud comme outil permettant de fixer un seuil minimal et de transmettre les résultats à Claude Code via MCP.
+
+Le principe important est de privilégier les tests qui protègent les comportements significatifs plutôt que d’optimiser aveuglément un pourcentage.
+
+## 5. Construire une mémoire durable pour l’agent
+
+Une autre difficulté apparaît après la refactorisation : si la session Claude Code se termine, les décisions prises ne sont pas automatiquement conservées dans un fichier partagé avec le projet.
+
+L’auteur introduit alors `CLAUDE.md`, un fichier d’instructions destiné à transmettre le contexte utile aux prochaines sessions.
+
+Il peut contenir :
+
+- l’architecture et les frontières entre modules ;
+- les commandes de compilation et de test ;
+- les conventions techniques ;
+- les contraintes à respecter ;
+- le workflow attendu avant et après une modification.
+
+Exemple simplifié :
+
+```
+# Project conventions
+
+## Architecture
+- Keep business logic separate from DOM code.
+- Keep browser APIs behind small functions.
+
+## Commands
+- npm test
+- npm start
+
+## Workflow
+- Propose a plan before nontrivial changes.
+- Run tests after implementing a feature.
+- Review the application after the change.
+```
+
+Claude Code propose la commande `/init` pour générer une première version, que le développeur doit ensuite relire et corriger.
+
+Règle essentielle : `CLAUDE.md` doit rester court. Il est chargé dans le contexte des sessions et consomme donc des tokens à chaque fois.
+
+L’auteur distingue plusieurs couches de mémoire :
+
+| Couche           | Rôle                                                                            |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `CLAUDE.md`      | Instructions explicites et durables du projet                                   |
+| `.claude/rules/` | Règles modulaires, éventuellement limitées à certains fichiers                  |
+| Auto memory      | Notes que Claude Code conserve localement à partir des habitudes et corrections |
+| Session courante | Conversations, fichiers lus, résultats d’outils et contexte temporaire          |
+| Prompt actuel    | Objectif et contraintes de la tâche en cours                                    |
+
+Ces mécanismes fournissent du contexte, mais ne garantissent pas l’application des règles. Pour les obligations qui doivent être imposées systématiquement, il faut utiliser des mécanismes d’application tels que les permissions, les hooks ou la CI — un sujet abordé dans les chapitres suivants.
+
+Autre distinction importante : le `README.md` s’adresse principalement aux humains, tandis que `CLAUDE.md` donne des instructions à l’agent.
+
+## 6. Reprendre un projet existant sans connaître son architecture
+
+Le chapitre explique ensuite comment utiliser l’agent lorsqu’on rejoint un projet que l’on ne connaît pas.
+
+La première étape est une exploration en lecture seule :
+
+- comprendre le rôle du projet ;
+- identifier ses composants majeurs et son point d’entrée ;
+- repérer les fichiers à lire en priorité ;
+- distinguer ce que le code démontre de ce que l’agent déduit.
+
+Il faut ensuite vérifier quelques affirmations importantes directement dans le code. Par exemple, si l’agent affirme qu’un contrôleur appelle un service puis un repository, suivre soi-même un chemin d’exécution permet de confirmer cette description.
+
+Une fois l’orientation validée, on peut demander à l’agent de rédiger un `CLAUDE.md` qui documente l’architecture réellement observée, les commandes et les conventions découvertes.
+
+Attention : un fichier d’instructions rempli d’hypothèses présentées comme des faits peut propager les erreurs à toutes les sessions suivantes.
+
+## 7. Le contexte est un budget
+
+L’agent ne travaille pas seulement avec le dernier prompt. Son contexte peut aussi contenir l’historique, les fichiers lus, les sorties de commandes, les instructions du projet, les règles et les descriptions des outils.
+
+Quand le contexte devient trop volumineux, la qualité des réponses peut diminuer et une compaction peut faire perdre certains détails.
+
+L’auteur recommande trois pratiques :
+
+- `/context` : inspecter l’occupation du contexte et identifier ce qui consomme de la place.
+- `/compact` : condenser volontairement la session, en précisant les informations à préserver.
+- Sauvegarder les décisions importantes dans des fichiers avant de compacter ou de terminer la session.
+
+Après la compaction, il conseille de demander à l’agent de résumer l’état du projet, les décisions prises, les tests et les travaux restants, puis de vérifier ce résumé.
+
+La stratégie générale est celle du context minimalism : fournir l’objectif et les contraintes importantes, puis laisser l’agent récupérer les détails nécessaires.
+
+## 8. Instructions partagées et accès à d’autres projets
+
+Le chapitre aborde enfin deux sujets complémentaires.
+
+`AGENTS.md` est un format d’instructions utilisé par certains agents de code. Selon le texte fourni, Claude Code ne le charge pas automatiquement comme il charge `CLAUDE.md` ; l’auteur propose donc de l’importer explicitement avec `@AGENTS.md` si nécessaire. Les comportements des outils évoluent, donc ce point précis est à vérifier dans la version utilisée.
+
+`/add-dir` permet d’ajouter un autre répertoire au contexte de travail de la session. C’est utile lorsqu’un projet dépend d’un autre dépôt ou lorsqu’on souhaite reproduire une configuration existante sans recopier manuellement toute sa documentation.
+
+Il faut toutefois élargir le périmètre avec intention : davantage de fichiers accessibles signifie aussi davantage de contexte à gérer.
+
+## Ce qu’il faut appliquer à tes projets Java / Spring Boot / Kafka
+
+Pour un microservice existant, je retiendrais surtout les pratiques suivantes.
+
+1\. Demander des tests avant d’ajouter une fonctionnalité
+
+Exiger les tests des règles métier, des transitions d’état, des cas limites, des erreurs REST et des traitements Kafka critiques avant de laisser l’agent modifier le code.
+
+2\. Utiliser les tests pour améliorer les frontières architecturales
+
+Si une règle métier nécessite de démarrer tout Spring Boot, de contacter PostgreSQL et de produire un message Kafka pour être testée, examiner si certaines responsabilités peuvent être isolées ou si des dépendances peuvent être injectées.
+
+3\. Documenter les conventions durables dans `CLAUDE.md`
+
+Par exemple : version Java, commandes Maven, stratégie de tests, architecture hexagonale, conventions Kafka, règles de compatibilité et interdiction d’appeler des services réels pendant les tests unitaires.
+
+4\. Imposer une boucle de vérification complète
+
+Après une modification : compilation, tests pertinents, analyse des échecs, correction, nouvelle exécution et revue globale. Ne jamais accepter un simple « c’est corrigé » sans preuves.
+
+### Exemple de prompt réutilisable
+
+Analyse cette évolution avant de modifier le code.
+
+1. Identifie les comportements métier qui doivent être préservés et les cas limites à couvrir.
+2. Propose les tests unitaires et d’intégration nécessaires, en expliquant ce que chaque test garantit.
+3. Examine si l’architecture actuelle permet de tester ces comportements sans dépendances inutiles.
+4. Si une refactorisation est nécessaire, propose le changement minimal et respecte les conventions du projet.
+5. Attends ma validation du plan avant toute modification.
+
+Après validation :
+
+- Implémente les tests et les changements nécessaires.
+- Exécute réellement les tests et la compilation.
+- Si un test échoue, explique la cause probable avant de corriger.
+- Ne supprime pas et n'affaiblis pas un test simplement pour obtenir un résultat vert.
+- Termine par une revue globale des risques introduits, des lacunes de tests et des décisions d’architecture.
+
+Fournis les commandes exécutées et leurs résultats. Ne prétends jamais avoir vérifié un résultat si tu n’as pas exécuté le contrôle correspondant.
+
+## Conclusion : les cinq idées à retenir
+
+1. Une démonstration valide un scénario ; des tests automatisés protègent durablement les comportements.
+2. La testabilité est un signal de qualité architecturale.
+3. L’agent peut écrire et exécuter les tests, mais le développeur reste responsable de leur pertinence.
+4. `CLAUDE.md` transforme les décisions validées en contexte réutilisable entre les sessions.
+5. Le contexte doit être géré comme une ressource limitée, avec des instructions concises et des points de contrôle explicites.
+
+Le fil conducteur du chapitre est le passage d’un prototype qui fonctionne à un projet que l’on peut faire évoluer sans perdre le contrôle. Le chapitre 5 prolonge cette logique en abordant la sécurité, les permissions et les limites de confiance.

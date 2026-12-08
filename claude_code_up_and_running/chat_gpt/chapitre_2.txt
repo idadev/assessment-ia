@@ -1,0 +1,19 @@
+# Résumé du chapitre 2 — Getting Started with Claude Code
+
+L’idée centrale : Claude Code est un agent de développement capable d’explorer un projet, de créer ou modifier des fichiers et d’exécuter des commandes directement dans ton environnement de travail. L’objectif de ce chapitre est de découvrir son fonctionnement en réalisant une application très simple, sans infrastructure complexe.
+
+## 1. Installer et configurer Claude Code
+
+Le chapitre recommande l’installateur natif de Claude Code, qui permet notamment les mises à jour automatiques.
+
+Une fois installé, on vérifie le fonctionnement avec :
+
+```
+claude --version
+claude doctor
+```
+
+- `claude --version` vérifie que la commande est accessible.
+- `claude doctor` diagnostique les problèmes éventuels de configuration.
+
+Il faut ensuite s'authentifier avec son compte Claude ou une clé API. L’auteur recommande plutôt l’abonnement, car les agents de développement consomment beaucoup de tokens : ils lisent des fichiers, analysent du code et peuvent effectuer plusieurs opérations

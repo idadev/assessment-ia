@@ -1,0 +1,268 @@
+# Résumé du chapitre 5 — Permissions, sécurité et frontières de confiance
+
+## 1. L'idée centrale du chapitre
+
+Le chapitre répond à une question fondamentale du développement agentique :
+
+Quelles actions peut-on autoriser à un agent IA avant qu'il ne les exécute ?
+
+Un agent comme Claude Code ne se contente pas de proposer du code. Avec les outils appropriés, il peut lire des fichiers, modifier le projet, lancer des commandes, installer des dépendances, accéder à des services externes ou publier des modifications.
+
+Les permissions ne sont donc pas un simple réglage technique : elles font partie de la conception du workflow agentique.
+
+L'objectif n'est pas d'interdire toute action, mais de laisser l'agent avancer librement dans un périmètre maîtrisé et de réserver la supervision humaine aux actions réellement risquées.
+
+## 2. La fatigue des permissions (Permission Fatigue)
+
+Si l'agent demande une autorisation toutes les trente secondes, le développeur finit par tout accepter sans lire les demandes. Les permissions deviennent alors une illusion de sécurité.
+
+Le chapitre propose de distinguer les actions selon leur risque :
+
+- Lire un fichier ou exécuter `git status` : généralement peu risqué.
+- Modifier du code sur une branche isolée : risque maîtrisable, à condition de vérifier le diff.
+- Installer une dépendance ou contacter un service externe : davantage de vigilance.
+- Lire des secrets, pousser du code, déployer ou effectuer une migration : contrôle renforcé.
+
+Principe clé : les demandes de permission doivent être suffisamment rares et pertinentes pour attirer réellement l'attention.
+
+## 3. La pyramide d'escalade des permissions
+
+L'agent doit commencer avec le minimum d'autorité nécessaire, puis obtenir davantage de permissions uniquement si la tâche l'exige.
+
+1\. Observer
+
+Lire le code, comprendre l'architecture et identifier les problèmes sans rien modifier.
+
+2\. Planifier
+
+Présenter les fichiers à modifier, les commandes à exécuter et les frontières à franchir.
+
+3\. Modifier et tester
+
+Autoriser les changements locaux et les vérifications connues.
+
+4\. Élargir l'accès
+
+Autoriser, si nécessaire, les dépendances, le réseau ou les services externes.
+
+5\. Actions sensibles
+
+Secrets, historique Git, publication, déploiement, migration ou suppression : contrôle explicite.
+
+Avant une tâche importante, le chapitre recommande de demander à l'agent d'inspecter le projet en lecture seule, puis de préciser ce qu'il prévoit de modifier et les autorisations nécessaires.
+
+## 4. Les modes de permission de Claude Code
+
+Le chapitre présente six modes, chacun adapté à un workflow différent.
+
+| Mode                | Fonctionnement                                                        | Quand l'utiliser                          |
+| ------------------- | --------------------------------------------------------------------- | ----------------------------------------- |
+| `default`           | Demande des autorisations pour les actions sensibles                  | Travail quotidien avec supervision        |
+| `plan`              | Analyse et prépare un plan sans modifier le code                      | Problème encore mal défini                |
+| `acceptEdits`       | Autorise les modifications locales sans demander à chaque fois        | Développement avec revue du diff          |
+| `auto`              | Réduit les demandes ordinaires grâce à une classification des actions | Travail fluide avec garde-fous            |
+| `dontAsk`           | Refuse les actions qui ne sont pas déjà autorisées                    | Automatisation contrainte                 |
+| `bypassPermissions` | Ignore les demandes de permission                                     | Environnement jetable et isolé uniquement |
+
+Le mode `auto` n'est pas un pilote automatique : son mécanisme de contrôle ne connaît pas nécessairement les contraintes métier, les engagements de livraison ou les raisons pour lesquelles une branche ne doit pas être publiée.
+
+Le chapitre recommande donc de choisir le mode selon la tâche, et non de conserver systématiquement le mode le plus permissif.
+
+## 5. Allow, Ask et Deny : configurer les règles
+
+Claude Code permet de définir des règles de permissions.
+
+- Allow : autorise une action sans demande supplémentaire si elle correspond à la règle.
+- Ask : demande une validation.
+- Deny : bloque l'action.
+
+Exemple simplifié issu du chapitre :
+
+```
+{
+  "permissions": {
+    "allow": [
+      "Bash(pytest *)",
+      "Bash(git status *)",
+      "Bash(git diff *)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)"
+    ]
+  }
+}
+```
+
+L'idée est d'autoriser les commandes de test et d'inspection courantes, tout en bloquant certaines actions dangereuses.
+
+Les règles `deny` sont évaluées avant les règles `ask` et `allow`. Mais une règle trop large ou trop étroite peut être trompeuse : filtrer le réseau uniquement à partir de commandes comme `curl` n'est pas une frontière suffisamment robuste.
+
+Autre distinction importante :
+
+- `--allowedTools` préautorise certaines opérations.
+- `--disallowedTools` permet d'interdire des outils.
+- La préautorisation n'est pas une isolation complète de l'environnement.
+
+Les règles partagées par toute l'équipe peuvent être placées dans les paramètres du projet ; les préférences personnelles restent locales ; les politiques organisationnelles relèvent des paramètres administrés.
+
+## 6. Protéger les secrets et les systèmes externes
+
+Un agent peut accélérer les erreurs de sécurité classiques : clé API intégrée au code, fichier `.env` exposé, variable d'environnement affichée dans les logs ou véritable service externe sollicité pendant des tests.
+
+Le chapitre recommande plusieurs protections complémentaires :
+
+1. Conserver les secrets dans l'environnement ou un mécanisme adapté, jamais dans le code source.
+2. Utiliser de fausses clés dans les tests.
+3. Simuler les clients externes pour éviter les appels réseau involontaires.
+4. Interdire la lecture des fichiers contenant des secrets.
+5. Éviter de demander à l'agent d'afficher les secrets, même temporairement.
+6. Vérifier les modifications et les sorties des commandes.
+
+Une règle `Read(./.env)` interdit la lecture de ce fichier via l'outil concerné, mais ne protège pas nécessairement contre toutes les commandes shell ou tous les processus. Il faut donc combiner plusieurs mécanismes.
+
+### La frontière des données
+
+Le chapitre rappelle aussi que les prompts, les fichiers lus et les résultats des outils sont envoyés au fournisseur du modèle lorsque celui-ci s'exécute dans son infrastructure. Les politiques de conservation et d'utilisation des données dépendent de l'offre et de la configuration.
+
+Pour du code d'entreprise, il faut donc connaître les règles de confidentialité applicables et choisir une architecture d'exécution compatible avec celles-ci.
+
+## 7. Permissions et sandboxing : deux protections différentes
+
+C'est une distinction essentielle.
+
+Permissions
+
+Décident si l'agent peut lancer une opération. Exemple : autoriser ou refuser `pytest`.
+
+Sandboxing
+
+Limite ce que le processus peut atteindre une fois lancé : fichiers, réseau et autres ressources, selon la configuration.
+
+Exemple : autoriser l'exécution de `pytest` ne devrait pas automatiquement donner au processus un accès aux clés SSH, aux identifiants cloud ou à tous les domaines Internet.
+
+Les permissions déterminent ce qui peut démarrer ; le sandboxing limite ce que ce processus peut faire ensuite.
+
+## 8. Toujours travailler sur une branche isolée
+
+Le chapitre préconise une discipline simple avant toute modification :
+
+```
+git status
+git switch -c feature/navigation
+```
+
+Avant de créer la branche, l'agent doit vérifier que l'arbre de travail est propre. Si des changements préexistants sont détectés, il doit s'arrêter et les signaler.
+
+Pourquoi ?
+
+- Éviter de mélanger le travail humain et celui de l'agent.
+- Pouvoir supprimer une expérimentation sans endommager le travail principal.
+- Garder un historique clair des modifications.
+- Distinguer la fin du développement de la publication du code.
+
+Le prompt doit également expliciter les interdictions, par exemple : « Ne pousse pas la branche. »
+
+Cette règle reste valable quel que soit le modèle de branches de l'équipe : une expérimentation agentique doit pouvoir être abandonnée à faible coût.
+
+## 9. Les tests doivent vérifier le comportement réel
+
+Le chapitre prend l'exemple d'une petite application web et de Playwright pour montrer qu'une suite de tests unitaires verte ne garantit pas le bon fonctionnement de l'interface.
+
+Il recommande de combiner :
+
+- les tests unitaires ;
+- les tests navigateur automatisés ;
+- la vérification de la console ;
+- des rapports de résultats exploitables ;
+- une revue complémentaire des fonctionnalités oubliées.
+
+Playwright peut tester les comportements sur plusieurs moteurs de navigateur et produire un rapport HTML, voire des captures, vidéos et traces de diagnostic.
+
+L'accessibilité doit également être revue : navigation clavier, ordre du focus, contraste, libellés sémantiques et compatibilité avec les lecteurs d'écran. Une revue par l'IA reste toutefois une aide, pas une certification d'accessibilité.
+
+Leçon importante : les tests doivent couvrir les comportements attendus, pas seulement les comportements auxquels le développeur a pensé spontanément.
+
+## 10. La revue doit être proportionnelle au risque
+
+Le chapitre reprend le principe de blast radius : plus une modification peut affecter de personnes ou de systèmes, plus sa revue doit être approfondie.
+
+- Pendant le développement : revue rapide du diff.
+- Avant un commit important : vérification ciblée.
+- Avant une publication ou une livraison : revue plus approfondie.
+
+Une revue à effort élevé peut consommer beaucoup de tokens, notamment si elle mobilise plusieurs agents. Elle doit donc être réservée aux jalons importants.
+
+Enfin, lancer une revue ne suffit pas : il faut lire les constats, les trier et décider des corrections à effectuer. Sinon, la revue devient elle aussi une simple formalité.
+
+## 11. Quand utiliser `bypassPermissions` ?
+
+Le chapitre ne condamne pas le mode sans permissions. Il le réserve aux environnements où les conséquences d'une erreur sont maîtrisées.
+
+Exemples adaptés :
+
+- conteneur jetable ;
+- machine virtuelle isolée ;
+- environnement de développement temporaire ;
+- worktree expérimental sans secrets ni accès de production.
+
+Exemples à éviter :
+
+- poste de travail personnel contenant des clés ;
+- dépôt de travail habituel ;
+- environnement disposant d'identifiants cloud ou de production ;
+- machine permettant de déployer réellement.
+
+L'auteur reprend la notion de « lethal trifecta », ou « trifecta dangereuse » : un agent qui cumule l'accès à des données privées, l'exposition à du contenu non fiable et la capacité de communiquer avec l'extérieur peut être manipulé pour exfiltrer des données.
+
+L'isolation consiste donc à retirer autant que possible les secrets et les moyens d'action externes, même si l'exposition au contenu non fiable reste inhérente au travail de développement.
+
+## 12. Application à ton contexte Java / Spring Boot / Kafka
+
+Pour tes microservices d'entreprise, voici comment transposer les principes du chapitre.
+
+| Action de l'agent                                      | Politique conseillée                                             |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| Lire le code et comprendre les flux Kafka              | Autoriser la lecture                                             |
+| Analyser les performances et proposer un plan          | Lecture seule au départ                                          |
+| Modifier un consumer ou un producer                    | Autoriser dans une branche isolée                                |
+| Exécuter les tests unitaires et Testcontainers         | Préautoriser les commandes connues, avec un environnement adapté |
+| Modifier `pom.xml` ou mettre à jour des dépendances    | Revue attentive                                                  |
+| Lire des secrets Kubernetes ou des fichiers `.env`     | Interdire par défaut                                             |
+| Appeler un vrai service externe ou une base partagée   | Autorisation explicite et environnement contrôlé                 |
+| Modifier des migrations PostgreSQL                     | Revue renforcée                                                  |
+| Pousser une branche, modifier l'historique ou déployer | Validation humaine explicite                                     |
+
+Pour une tâche agentique classique, tu pourrais commencer par ce prompt :
+
+Avant de modifier le code, inspecte le projet en lecture seule.
+
+1. Identifie les composants concernés et les dépendances entre services.
+2. Présente les fichiers que tu prévois de modifier.
+3. Liste les commandes et les tests que tu souhaites exécuter.
+4. Identifie les besoins éventuels d'accès réseau, de secrets, de base de données ou de services externes.
+5. Signale les risques et les points nécessitant une validation humaine.
+
+N'effectue aucune modification avant d'avoir présenté ce plan.
+
+Pour la suite, tu peux modifier le code dans une branche dédiée et exécuter les tests locaux autorisés. N'installe pas de dépendance, ne lis pas de secrets, ne contacte pas de services de production, ne pousse pas de code et ne déploie rien sans autorisation explicite.
+
+À la fin, résume les fichiers modifiés, les tests exécutés, les résultats obtenus et les frontières de sécurité éventuellement franchies.
+
+Ce prompt clarifie le contrat de confiance, mais les règles de permissions, le sandboxing et les droits réels du compte d'exécution doivent faire respecter les interdictions importantes. Le texte du prompt seul ne constitue pas une garantie de sécurité.
+
+## À retenir
+
+Les cinq principes essentiels du chapitre :
+
+1. Commencer avec le minimum de permissions nécessaire.
+2. Éviter la fatigue des validations en autorisant les opérations répétitives et peu risquées.
+3. Protéger les secrets et les accès externes par des règles explicites et plusieurs couches de sécurité.
+4. Travailler dans une branche isolée, sans confondre code terminé et code publié.
+5. Adapter le niveau de revue au risque et à l'irréversibilité de l'action.
+
+Le passage d'un projet simple à un projet sur lequel d'autres personnes peuvent compter implique davantage de discipline : l'agent doit pouvoir travailler efficacement, mais ses erreurs doivent rester contenues.
+
+Le chapitre 6 prolonge cette approche avec les Skills et les Hooks, pour rendre les bonnes pratiques réutilisables et automatiser certaines vérifications.

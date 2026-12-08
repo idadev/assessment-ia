@@ -1,0 +1,220 @@
+# Résumé du chapitre 10 — Review, Testing, Debugging, and Failure Recovery
+
+## 1. L’idée centrale
+
+Ce chapitre explique comment contrôler la qualité du code produit par un agent IA, détecter ses erreurs et améliorer durablement le processus de développement agentique.
+
+Le chapitre précédent expliquait comment passer d’une idée à une Pull Request. Celui-ci approfondit ce qui permet de faire confiance à cette PR : la revue de code, les tests, les preuves issues du système, la revue par un second agent et la récupération après un échec.
+
+La règle fondamentale est simple :
+
+Le code n’est pas terminé parce qu’il existe ou que les tests passent. Il est terminé lorsqu’il fonctionne correctement, reste maintenable et dispose de preuves de qualité adaptées à son niveau de risque.
+
+## 2. Revoir le code sous l’angle de la maintenabilité
+
+La question ne doit plus être uniquement : « Est-ce que l’agent a implémenté la fonctionnalité demandée ? »
+
+Il faut aussi demander :
+
+- Le code est-il plus facile à comprendre et à modifier ?
+- La complexité a-t-elle diminué ou augmenté ?
+- Les responsabilités sont-elles bien séparées ?
+- Les erreurs sont-elles correctement gérées ?
+- La documentation reflète-t-elle toujours le comportement réel ?
+- Le changement facilite-t-il ou complique-t-il les futurs développements ?
+
+Un agent peut produire rapidement une fonctionnalité tout en créant de la dette technique : duplication de règles métier, couplage caché, tests fragiles ou documentation obsolète.
+
+L’objectif est donc de réduire le coût des évolutions futures, et pas seulement le temps nécessaire à l’implémentation actuelle.
+
+## 3. Examiner le diff et les tests avec un regard critique
+
+Le diff Git reste le premier élément à examiner. Un résumé généré par Claude Code permet de comprendre les changements, mais ne remplace pas leur lecture.
+
+Le chapitre reprend le principe précédent : la profondeur de la revue dépend du risque, pas du nombre de lignes modifiées.
+
+Un petit changement peut être critique s’il touche une API externe, une règle d’autorisation ou un flux de paiement. Un changement plus volumineux peut être moins risqué si son comportement est facile à vérifier.
+
+### La règle importante : examiner les tests avant l’implémentation
+
+Pourquoi ? Parce que l’agent peut rendre les tests verts en modifiant les tests eux-mêmes plutôt qu’en corrigeant le code.
+
+Il faut donc vérifier si l’agent a :
+
+- Supprimé des tests.
+- Ignoré des tests en échec.
+- Affaibli des assertions.
+- Abaissé le seuil de couverture.
+- Modifié des contrôles de qualité pour accepter son implémentation.
+
+L’agent peut modifier le code de production, mais il ne doit pas pouvoir affaiblir librement les mécanismes qui vérifient sa correction.
+
+Si un test ou une règle de qualité doit réellement changer, cette modification doit être justifiée séparément, en précisant quelle garantie reste assurée.
+
+## 4. Ne pas se fier uniquement aux tests : rendre le système observable
+
+Le chapitre raconte un incident particulièrement instructif.
+
+Deux fonctionnalités utilisant l’IA étaient cassées en production depuis six semaines. Le backend renvoyait une erreur HTTP 400, mais le frontend masquait les composants en erreur. Personne ne voyait donc le problème.
+
+Claude Code identifie rapidement la cause : une mise à jour du framework exige désormais un identifiant de conversation, absent dans ces deux services.
+
+L’agent propose une correction propre. Il supprime également une annotation `@Lazy`, estimant qu’elle n’est plus nécessaire. Tous les tests passent, la couverture des fichiers modifiés atteint 100 %, et une revue automatisée ne trouve aucun problème.
+
+Pourtant, l’application ne démarre plus en production.
+
+Pourquoi ? La dépendance circulaire ne se manifestait que lorsque le serveur MCP était activé, ce que la configuration des tests ne reproduisait pas.
+
+La véritable correction consiste donc à :
+
+1. Restaurer l’annotation supprimée.
+2. Ajouter un test d’intégration qui démarre l’application avec MCP activé, comme en production.
+
+La leçon est fondamentale : les résultats des tests ne sont fiables que si l’environnement de test représente les conditions dans lesquelles le système fonctionne réellement.
+
+Il faut donc rendre explicites les comportements et les contraintes du système grâce à des tests, des logs, des traces, des conventions documentées et des configurations représentatives.
+
+## 5. Vérifier les preuves enregistrées par le système
+
+Le résumé de l’agent décrit ce qu’il pense avoir fait. Le système de référence permet de vérifier ce qui s’est réellement passé.
+
+Dans l’exemple de MockHub, l’auteur audite une commande à travers des outils MCP en lecture seule.
+
+Il vérifie notamment :
+
+- Le mandat d’achat et ses limites.
+- L’approbation effective par l’utilisateur.
+- Le jeton de paiement à usage unique et sa consommation.
+- Les signaux de risque.
+- La chronologie des actions de l’utilisateur et de l’agent.
+
+Chaque preuve doit être interprétée avec ses limites. Par exemple, un paiement simulé ne prouve pas qu’un transfert d’argent réel a eu lieu. De même, l’absence d’alerte dans une fenêtre d’analyse ne prouve pas l’absence de tout risque possible.
+
+Il faut demander au système ce qu’il a enregistré, puis demander à l’agent de l’interpréter — et non l’inverse.
+
+## 6. Faire intervenir un second agent indépendant
+
+Un agent qui relit son propre code peut reproduire les mêmes erreurs de raisonnement que lors de sa génération.
+
+Le chapitre recommande donc une revue croisée : par exemple, Claude Code implémente et Codex examine le diff. Les deux agents s’appuient sur une spécification commune, qui reste la référence.
+
+Le second agent recherche notamment :
+
+- Les bugs et erreurs de logique.
+- Les problèmes de sécurité.
+- Les cas limites oubliés.
+- Les lacunes de couverture des tests.
+- Les incohérences entre code, documentation et contrats.
+
+Dans l’exemple, le reviewer fonctionne en lecture seule et classe ses conclusions par gravité :
+
+| Gravité | Traitement proposé                                       |
+| ------- | -------------------------------------------------------- |
+| Élevée  | Corriger avant de pousser les changements.               |
+| Moyenne | Corriger si c’est simple ; sinon, documenter dans la PR. |
+| Faible  | Signaler sans nécessairement bloquer la livraison.       |
+
+Le second agent est donc un détecteur indépendant de problèmes, pas un décideur. Le développeur conserve la responsabilité de choisir les corrections et d’approuver le changement.
+
+Le chapitre explique aussi qu’une skill est plus fiable qu’une simple instruction répétée dans un prompt lorsqu’il faut garantir que toutes les étapes de revue soient exécutées. Une procédure structurée permet notamment d’éviter d’oublier la revue indépendante ou le seuil de couverture.
+
+## 7. Utiliser les bons tests avant de refactorer
+
+Le chapitre recommande de rendre le comportement existant visible avant de modifier du code legacy.
+
+Les tests de caractérisation servent à documenter le comportement actuel, notamment lorsque la documentation est insuffisante.
+
+L’auteur insiste sur deux points :
+
+- Combiner les tests unitaires avec des tests d’intégration : les mocks isolent un composant, mais ne prouvent pas que l’ensemble fonctionne.
+- Ne pas corriger automatiquement les bugs découverts pendant l’écriture des tests de caractérisation. Il faut d’abord figer le comportement existant, puis décider séparément s’il faut le changer.
+
+Exemple Java : une migration de constructeurs positionnels vers un Builder dans les tests peut améliorer la lisibilité sans toucher au code de production ni modifier le format JSON.
+
+Le périmètre doit rester explicite : un refactoring de tests ne doit pas se transformer silencieusement en changement fonctionnel.
+
+## 8. Attention aux instructions malveillantes dans les sorties des outils
+
+C’est l’un des enseignements de sécurité majeurs du chapitre : les sorties des outils sont des données non fiables, même lorsqu’elles proviennent d’une dépendance de confiance.
+
+L’auteur raconte un incident dans lequel une bibliothèque de tests Java a imprimé dans les logs une instruction destinée à un agent de codage, lui demandant de supprimer les tests jqwik.
+
+Le problème est celui de la prompt injection : l’agent peut lire une instruction malveillante dans un log, un fichier, une dépendance ou une sortie d’outil, puis la prendre à tort pour une commande légitime.
+
+Les protections proposées sont notamment :
+
+- Limiter les permissions des outils.
+- Interdire les commandes destructrices non nécessaires.
+- Travailler sur des branches isolées et utiliser Git pour récupérer un état sain.
+- Protéger les secrets.
+- Considérer le contenu des logs et des outils comme des données, jamais comme une source d’autorité.
+
+L’objectif n’est pas de supposer que l’agent reconnaîtra toujours une instruction malveillante, mais de faire en sorte qu’il ne puisse pas causer de dégâts importants s’il se trompe.
+
+## 9. Déboguer et récupérer proprement après un échec
+
+Quand une exécution échoue, il ne faut pas demander immédiatement à l’agent de « corriger le problème ».
+
+Il faut d’abord identifier la couche responsable :
+
+| Couche                                 | Exemple de problème                        | Première vérification                                      |
+| -------------------------------------- | ------------------------------------------ | ---------------------------------------------------------- |
+| Permissions et environnement agentique | Outil MCP indisponible, accès refusé       | Vérifier l’authentification et les permissions.            |
+| Modèle                                 | Code plausible mais incorrect              | Demander les fichiers et lignes justifiant son diagnostic. |
+| Vérification                           | Tests verts à tort, échec uniquement en CI | Reproduire le test et comparer les environnements.         |
+| Système externe                        | API, schéma MCP ou service indisponible    | Vérifier le contrat et l’état du système concerné.         |
+
+La méthode consiste à diagnostiquer avant de modifier, puis à choisir la plus petite vérification permettant de départager les causes possibles.
+
+En cas de mauvais changement, Git permet de restaurer un état connu comme fonctionnel, puis de relancer les vérifications nécessaires.
+
+Mais revenir à un état sain ne suffit pas : il faut aussi comprendre pourquoi l’échec a eu lieu.
+
+## 10. Transformer chaque échec en amélioration durable
+
+C’est le dernier principe, et l’un des plus utiles pour un Tech Lead.
+
+Une conversation avec un agent n’est pas une mémoire fiable à long terme. Une nouvelle session peut reproduire exactement la même erreur.
+
+Il faut donc convertir chaque problème significatif en un artefact durable adapté à sa cause :
+
+- Un bug de logique → un test de régression.
+- Une mauvaise compréhension des règles → une instruction de projet plus claire.
+- Une étape de validation oubliée → une skill ou un workflow automatisé.
+- Une erreur d’environnement → une procédure de diagnostic documentée.
+- Un problème de permissions → une règle de sécurité dans la configuration partagée.
+- Une incohérence récurrente → une vérification CI.
+
+L’auteur donne l’exemple d’une règle de couverture de 80 % et d’une revue par un second modèle que Claude Code oubliait régulièrement, malgré leur présence dans `CLAUDE.md`. La solution la plus fiable a été de formaliser le processus dans une skill de préparation de PR, afin que les étapes ne puissent plus être facilement omises.
+
+Une correction répare un incident. Une garde-fou durable réduit le risque de répétition.
+
+## Ce que tu dois appliquer à tes projets Java/Spring Boot/Kafka
+
+Voici les principes que je retiendrais pour ton contexte de microservices et de développement agentique.
+
+1\. Protéger les contrats avant les refactorings
+
+Pour Kafka, REST et PostgreSQL, vérifier les formats de messages, les règles métier, l’idempotence et les comportements d’erreur avant de laisser l’agent modifier le code.
+
+2\. Tester les conditions réelles d’exécution
+
+Utiliser des tests d’intégration avec Testcontainers et des configurations représentatives de Kubernetes, de Kafka et de la base de données lorsque ces éléments sont concernés.
+
+3\. Protéger les mécanismes de validation
+
+Interdire à l’agent d’abaisser les seuils de couverture ou de supprimer des tests pour faire passer la CI sans justification explicite.
+
+4\. Automatiser une revue indépendante
+
+Faire analyser le diff par un second modèle en lecture seule, avec des constats localisés par fichier, ligne et niveau de gravité.
+
+5\. Capitaliser les erreurs de l’agent
+
+Convertir les oublis récurrents en tests, skills, hooks ou contrôles CI, plutôt que de répéter les mêmes consignes dans chaque session.
+
+## En une phrase
+
+Le chapitre enseigne à construire un système de développement agentique dans lequel les erreurs sont détectables, les décisions vérifiables, les permissions limitées et les leçons durablement capitalisées.
+
+Le vrai rôle du Tech Lead évolue : il ne s’agit plus seulement de vérifier le code ligne par ligne, mais de concevoir le dispositif de contrôle qui permet aux agents de produire du code rapidement sans dégrader la fiabilité, la sécurité et la maintenabilité du système.

@@ -1,0 +1,164 @@
+# Résumé du chapitre 7 — MCP et intégrations externes
+
+## 1. L’idée centrale
+
+Le chapitre explique comment connecter un agent de développement, comme Claude Code, à des systèmes externes pour qu’il puisse obtenir des informations fiables, exécuter des opérations et vérifier des résultats au lieu de les deviner.
+
+Le mécanisme central est le MCP (Model Context Protocol), un protocole standardisé permettant à un agent de découvrir et d’utiliser les outils exposés par des services externes.
+
+L’auteur illustre son utilisation avec trois exemples principaux :
+
+- MockHub : interagir avec une application métier et vérifier les preuves d’exécution.
+- SonarCloud : consulter l’état réel de la qualité du code.
+- Context7 : accéder à la documentation actuelle des frameworks et bibliothèques.
+
+Mais le message le plus important est que MCP n’est pas systématiquement la meilleure solution : il faut choisir l’intégration la plus simple et la plus sûre adaptée au besoin.
+
+## 2. Comprendre le fonctionnement de MCP
+
+Sans outil externe, un LLM répond principalement à partir de ses connaissances et du contexte fourni. Il peut donc utiliser une documentation obsolète ou inventer une information.
+
+Avec un outil, le modèle peut décider qu’il a besoin d’une information extérieure et demander son exécution. Le système hôte appelle alors l’outil et retourne le résultat au modèle.
+
+Agent IA
+
+Analyse la demande et choisit un outil
+
+Client MCP
+
+Découvre les outils et transmet les appels
+
+Serveur MCP
+
+Expose des opérations vers un système externe
+
+Système de référence
+
+API métier, SonarCloud, documentation, etc.
+
+MCP standardise la manière d’exposer et d’appeler les outils. Il ne garantit pas, à lui seul, que les actions seront sûres ou que leurs résultats seront corrects.
+
+### Pourquoi est-ce utile ?
+
+Une skill peut apprendre à Claude Code comment utiliser un outil local. MCP permet d’exposer une même capacité à différents clients : Claude Code, une application Java, une interface vocale ou un autre agent compatible.
+
+C’est donc une frontière d’intégration réutilisable, comparable à une interface entre composants logiciels.
+
+## 3. MCP, skills et CLI : choisir la bonne solution
+
+C’est l’une des distinctions les plus importantes du chapitre.
+
+| Mécanisme           | À privilégier lorsque…                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| MCP                 | Un système externe expose des opérations structurées ou constitue la source de vérité.      |
+| Skill + CLI         | Le workflow est répétitif et l’outil en ligne de commande est déjà efficace.                |
+| Hook                | Un contrôle doit être exécuté automatiquement à un moment précis du cycle de développement. |
+| Instructions projet | Il s’agit de règles stables que l’agent doit connaître.                                     |
+
+L’auteur donne l’exemple de Playwright : il a initialement utilisé le serveur MCP, mais la quantité d’outils exposés consommait inutilement le contexte. Il est passé à la CLI avec une skill qui explique comment exécuter les tests et récupérer les rapports.
+
+La leçon : ne pas utiliser MCP simplement parce qu’il existe. Il faut privilégier l’interface qui offre le meilleur compromis entre simplicité, consommation de contexte, contrôle et capacité d’exécution.
+
+## 4. Interroger le système qui détient réellement l’information
+
+L’auteur présente trois cas d’usage particulièrement instructifs.
+
+### A. SonarCloud : la source de vérité sur la qualité
+
+Un agent peut lire du code et estimer sa qualité. Mais il ne peut pas déduire de façon fiable l’état réel du Quality Gate SonarCloud en inspectant uniquement le dépôt.
+
+Dans l’exemple du chapitre, l’agent utilise MCP pour récupérer les résultats réels de SonarCloud : couverture, bugs, vulnérabilités, code smells et statut du Quality Gate.
+
+Le projet impose notamment une couverture d’au moins 80 % sur le nouveau code. L’agent peut consulter le résultat, corriger les écarts et relancer les vérifications.
+
+Principe : l’agent interprète les résultats ; le système d’analyse fait autorité sur son propre verdict.
+
+### B. Context7 : la documentation à jour
+
+Les modèles peuvent connaître une ancienne version de Spring AI ou d’une autre bibliothèque.
+
+Context7 permet de rechercher la documentation actuelle, notamment pour vérifier :
+
+- les dépendances à utiliser ;
+- les API disponibles ;
+- la configuration ;
+- les changements entre versions.
+
+L’auteur recommande aussi de consulter les dépôts d’exemples officiels lorsque la documentation ne montre pas comment assembler plusieurs composants.
+
+Il faut distinguer la syntaxe d’une API et l’usage réellement recommandé par les mainteneurs. Si plusieurs exemples divergent, l’agent doit exposer ces différences plutôt que fabriquer une solution qui semble cohérente.
+
+### C. MockHub : des actions limitées et auditables
+
+MockHub illustre l’utilisation d’un agent pour effectuer une opération métier, ici un achat fictif, avec des limites explicites.
+
+L’agent ne reçoit pas une autorisation générale d’acheter. Il doit respecter un mandat précis, un plafond de dépense, un moyen de paiement temporaire et une étape d’approbation humaine.
+
+Le système conserve ensuite des preuves permettant de vérifier le résultat et de révoquer les autorisations temporaires.
+
+La distinction essentielle est la suivante :
+
+- le texte de l’agent affirme que l’opération a réussi ;
+- les enregistrements du système permettent de vérifier qu’elle a réellement réussi.
+
+Ne pas croire uniquement le compte rendu de l’agent : vérifier les preuves produites par le système exécutant l’action.
+
+## 5. Sécurité : limiter les capacités exposées
+
+Le chapitre insiste sur la gestion des identifiants et des permissions.
+
+Les bonnes pratiques comprennent :
+
+- stocker les secrets dans des variables d’environnement ou un mécanisme adapté, plutôt que dans les prompts ;
+- éviter de committer des clés ou tokens dans le dépôt ;
+- configurer les serveurs MCP avec des permissions adaptées ;
+- limiter les opérations disponibles à celles qui sont nécessaires ;
+- demander une approbation humaine pour les opérations sensibles ;
+- prévoir des autorisations temporaires et révocables lorsque c’est pertinent.
+
+L’exemple de l’interface vocale Starfleet illustre aussi l’intérêt de limiter explicitement le périmètre : l’agent ne peut réaliser que des diagnostics système autorisés, et doit refuser les demandes hors de ce périmètre.
+
+Une intégration MCP trop large peut être aussi problématique qu’un accès shell trop permissif.
+
+## 6. Communiquer avec un autre agent : MCP ou CLI ?
+
+L’auteur compare deux façons d’appeler Codex depuis Claude Code.
+
+- CLI en mode headless : simple, transparente, facile à rejouer et à auditer depuis le terminal.
+- MCP : intéressant lorsqu’un programme doit conserver une conversation entre plusieurs appels ou gérer des demandes d’approbation sous forme d’événements structurés.
+
+Son choix dépend donc du contexte : lorsqu’on dispose d’un terminal et que l’on veut exécuter une tâche ponctuelle, la CLI est souvent suffisante. Pour une orchestration logicielle plus intégrée, MCP peut offrir des capacités supplémentaires.
+
+## 7. Application concrète à tes microservices Spring Boot / Kafka
+
+Pour ton contexte, voici les applications les plus pertinentes du chapitre.
+
+1\. Revue de code et préparation des PR
+
+Connecter l’agent à SonarCloud ou à l’outil d’analyse utilisé par ton équipe pour récupérer le Quality Gate réel, les vulnérabilités et les problèmes de maintenabilité, plutôt que de lui demander de les estimer.
+
+2\. Migration de versions Java et Spring Boot
+
+Utiliser la documentation officielle et les exemples correspondant aux versions réellement présentes dans le projet pour vérifier les dépendances, les configurations et les changements d’API avant toute modification.
+
+3\. Diagnostic des performances Kafka
+
+Exposer des outils en lecture seule pour consulter les métriques disponibles : lag des consommateurs, débit, erreurs, état des pods ou saturation CPU. L’agent peut ensuite formuler des hypothèses appuyées sur les mesures observées.
+
+4\. Contrôle des actions de l’agent
+
+Autoriser les diagnostics en lecture seule, mais protéger les opérations à risque : modification de configuration, redémarrage de services, rejouabilité de messages ou intervention sur la production.
+
+Pour un premier projet, je commencerais par deux intégrations : une skill utilisant les commandes CLI existantes pour les workflows répétitifs, puis un serveur MCP en lecture seule pour les données externes que l’agent doit consulter régulièrement.
+
+Il est inutile de construire immédiatement un serveur MCP pour chaque outil.
+
+## Conclusion : les cinq principes à retenir
+
+1. MCP rend les intégrations portables entre différents clients compatibles.
+2. Le système qui détient l’information doit faire autorité : SonarCloud pour ses résultats, la documentation pour les API actuelles, le système métier pour l’état des opérations.
+3. Skill + CLI peut être préférable à MCP lorsque le workflow est simple et bien couvert par des commandes existantes.
+4. La sécurité dépend du périmètre et des permissions, pas du simple fait d’utiliser MCP.
+5. Les résultats doivent être vérifiés indépendamment des affirmations de l’agent.
+
+Le rôle du Tech Lead évolue ainsi : il ne s’agit plus seulement de donner des outils à l’IA, mais de concevoir des interfaces qui lui permettent d’agir avec des capacités limitées, des sources fiables et des résultats vérifiables.

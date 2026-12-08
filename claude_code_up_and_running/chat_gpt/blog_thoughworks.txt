@@ -1,0 +1,241 @@
+# Résumé – Engineering the Harness: A Practical Pattern for Reliable Coding Agents
+
+Source : Thoughtworks – Jaya Simha Reddy Nandyala et Prabina Pani, publié le 29 septembre 2026.
+
+[Lire l’article original](https://www.thoughtworks.com/insights/blog/architecture/engineering-the-harness-a-practical-pattern-for-reliable-coding-agents?utm_source=chatgpt.com)
+
+## 1. L'idée centrale : un agent fiable = modèle + Harness
+
+L'article part d'un constat important : un agent IA peut produire du code qui :
+
+- Compile correctement.
+- Respecte les conventions locales.
+- Passe les tests unitaires.
+- Mais casse le fonctionnement global du système.
+
+Exemple : un agent renomme un champ dans un microservice sans savoir que deux autres microservices l'utilisent.
+
+Le problème n'est donc pas nécessairement l'intelligence du modèle, mais son manque de visibilité sur le système, de garde-fous architecturaux et de mécanismes de vérification.
+
+Les auteurs proposent cette équation :
+
+# Agent = Model + Harness
+
+Le modèle apporte l'intelligence. Le Harness apporte le cadre qui rend son travail fiable.
+
+Le Harness transforme un agent autonome en un système de développement contrôlé, vérifiable et auditable.
+
+## 2. Les deux piliers du Harness
+
+L'article distingue deux mécanismes complémentaires.
+
+Avant l'action
+
+1\. Guides
+
+Orienter et contraindre l'agent avant qu'il intervienne.
+
+Après l'action
+
+2\. Sensors
+
+Vérifier automatiquement le résultat produit par l'agent.
+
+Décisions critiques
+
+3\. Human gates
+
+Faire intervenir un humain uniquement lorsque son jugement est nécessaire.
+
+### A. Guides : encadrer l'agent avant son intervention
+
+Les auteurs présentent quatre pratiques.
+
+1\. Instructions ciblées et progressive disclosure
+
+Éviter de charger toutes les instructions dans le contexte de l'agent.
+
+Par exemple :
+
+- Les règles Java sont chargées pour les fichiers Java.
+- Les règles PostgreSQL sont chargées lors des modifications du schéma.
+- Les règles Kafka sont chargées lorsqu'on intervient sur les consumers ou producers.
+
+L'objectif est d'éviter la surcharge du contexte et la dilution de l'attention du modèle.
+
+2\. Least-privilege tools
+
+Ne pas simplement demander à l'agent de ne pas effectuer certaines opérations : lui retirer techniquement les permissions correspondantes.
+
+Exemple :
+
+- Agent de revue de code : accès en lecture seule.
+- Agent d'implémentation : modification du code autorisée.
+- Agent de déploiement : permissions spécifiques et contrôlées.
+
+3\. Explicit defaults instead of guesses
+
+Lorsqu'une information manque, l'agent ne doit pas inventer une réponse.
+
+Il doit demander une clarification ou appliquer une valeur par défaut explicitement définie et traçable.
+
+4\. Confirmation pour les décisions à fort impact
+
+Ne pas demander une validation humaine pour chaque action.
+
+La réserver aux décisions ayant un fort impact :
+
+- Modification d'API publique.
+- Migration de schéma.
+- Modification touchant plusieurs repositories.
+- Changement architectural important.
+
+### B. Sensors : vérifier automatiquement après l'intervention
+
+Les Sensors sont des mécanismes automatisés qui vérifient le travail de l'agent.
+
+Ils peuvent intégrer :
+
+- Tests unitaires et d'intégration.
+- Linters.
+- Vérifications de types.
+- Tests d'architecture.
+- Vérification des contrats.
+- Contrôle de conformité aux critères d'acceptation.
+
+Une règle particulièrement intéressante : Silent success, verbose failure.
+
+| Situation                  | Comportement                   |
+| -------------------------- | ------------------------------ |
+| Tous les contrôles passent | Sortie minimale                |
+| Un contrôle échoue         | Retour détaillé et exploitable |
+
+En cas d'échec, les erreurs sont directement transmises à l'agent pour qu'il puisse corriger son travail sans intervention humaine systématique.
+
+Autre principe important : lorsqu'une règle est régulièrement répétée dans les prompts parce que l'agent ne la respecte pas, il faut envisager de la transformer en contrôle automatisé.
+
+Exemple : remplacer une instruction « respecter les conventions d'architecture hexagonale » par des tests d'architecture exécutables.
+
+## 3. Le Harness doit fonctionner à l'échelle de plusieurs repositories
+
+C'est l'un des exemples les plus intéressants de l'article.
+
+Considérons trois microservices :
+
+billing-service
+
+Propriétaire du champ discount_rate
+
+checkout-service
+
+Consomme discount_rate
+
+invoicing-service
+
+Consomme discount_rate
+
+Un agent travaille uniquement dans `billing-service` et renomme `discount_rate` en `promotional_discount`.
+
+Les tests locaux passent, mais les deux autres microservices ne sont plus compatibles.
+
+Avec un Harness partagé :
+
+1. Impact analysis : l'agent identifie les dépendances entre les trois repositories.
+2. Human confirmation : il détecte que la modification concerne plusieurs services et demande une validation.
+3. Coordinated update : après validation, il adapte les contrats et les implémentations dans les trois repositories.
+4. Verification : il exécute les tests nécessaires pour vérifier la cohérence globale.
+
+C'est une différence fondamentale entre un agent qui travaille sur un repository et un système agentique qui comprend les dépendances d'un système distribué.
+
+## 4. Le workflow complet proposé : 6 phases
+
+Les auteurs proposent une chaîne de développement agentique en six étapes.
+
+1. ANALYZE
+
+   Collecte structurée du besoin, des tickets Jira et du contexte technique. Les informations manquantes sont identifiées.
+2. BLUEPRINT
+
+   Un agent d'architecture prépare le plan de modification, identifie les fichiers et les dépendances. Validation humaine si le périmètre est important.
+3. RED
+
+   Un agent écrit les tests d'acceptation qui échouent initialement.
+4. GREEN
+
+   L'agent d'implémentation produit le code minimal nécessaire pour faire passer les tests.
+5. REFACTOR
+
+   Amélioration de la structure et respect des conventions, sans casser les tests.
+6. REVIEW
+
+   Un agent de revue vérifie notamment que les critères d'acceptation sont couverts par les tests.
+
+Boucle de correction automatique
+
+Si la revue détecte un critère d'acceptation non testé, le workflow retourne automatiquement aux étapes RED/GREEN avant de proposer une Pull Request.
+
+L'idée est de distinguer deux boucles :
+
+- Boucle humaine : décisions architecturales importantes et irréversibles.
+- Boucle automatisée : erreurs techniques que l'agent peut corriger lui-même.
+
+## 5. Le Harness doit être traité comme du logiciel de production
+
+C'est le dernier point important de l'article.
+
+Les auteurs recommandent trois pratiques :
+
+| Pratique                       | Application                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Version control et peer review | Versionner les instructions, agents, skills et workflows.                                                     |
+| Earn every rule                | Chaque règle doit répondre à un besoin réel : incident, problème récurrent, sécurité ou contrainte technique. |
+| Continuous refactoring         | Supprimer les règles devenues inutiles et adapter le Harness aux progrès des modèles.                         |
+
+Attention : multiplier les règles n'améliore pas nécessairement la qualité. Un Harness trop complexe devient lui-même une source de maintenance et de dégradation du contexte.
+
+## 6. Ce qu'il faut retenir en tant que Tech Lead
+
+À mon avis, c'est la partie la plus intéressante de cet article pour ton environnement Java / Spring Boot / Kafka.
+
+Je retiendrais cinq enseignements.
+
+| Enseignement                       | Ce que tu peux mettre en place                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------ |
+| Le prompt ne suffit pas            | Transformer les conventions importantes en contrôles exécutables.              |
+| L'agent doit comprendre le système | Donner accès aux dépendances entre microservices et repositories.              |
+| L'autonomie doit être encadrée     | Définir les permissions et les validations selon le risque.                    |
+| La qualité doit être mesurable     | Intégrer tests, architecture, contrats et sécurité dans le workflow agentique. |
+| Le Harness est un produit          | Le versionner, le tester, le maintenir et le faire évoluer.                    |
+
+### Exemple concret pour ton équipe Java / Spring Boot / Kafka
+
+Je construirais progressivement un Harness commun à vos microservices.
+
+| Couche      | Exemples concrets                                                     |
+| ----------- | --------------------------------------------------------------------- |
+| Guides      | Skills Spring Boot, Kafka, PostgreSQL, DDD, hexagonal                 |
+| Context     | Architecture, README, contrats OpenAPI, événements Kafka              |
+| Permissions | Agent review en lecture seule, agent implémentation avec accès limité |
+| Sensors     | Maven tests, ArchUnit, Sonar, Checkstyle, tests de contrats           |
+| Human gates | Modification de schéma, API publique, événement Kafka partagé         |
+| Workflow    | Analyze → Blueprint → Red → Green → Refactor → Review                 |
+
+Avec Mistral Vibe, tu peux notamment matérialiser les guides dans les instructions et skills, les workflows dans des commandes ou agents spécialisés, et les Sensors dans des scripts et pipelines de vérification.
+
+## Mon avis sur l'article
+
+À lire et à exploiter pour ta présentation
+
+C'est un article intéressant parce qu'il dépasse le simple sujet du prompt engineering.
+
+Il apporte une vision d'ingénierie de l'agentic coding : la fiabilité ne doit pas dépendre de la bonne volonté de l'agent, mais de l'environnement technique dans lequel il travaille.
+
+Sa principale limite : il reste relativement conceptuel sur certains aspects. Il ne fournit pas une implémentation complète du Harness, ni de configuration prête à l'emploi pour Mistral Vibe, Claude Code ou GitLab CI.
+
+La phrase que je retiendrais pour ta présentation :
+
+> Don't just tell agents what they should do. Engineer the environment that makes them do it correctly.
+
+Autrement dit : ne demande pas simplement à un agent de respecter les règles ; construis un environnement qui rend leur respect vérifiable et, lorsque c'est possible, obligatoire.
+
+C'est un excellent sujet à intégrer dans ta présentation d'une heure sur l'Agentic Coding, notamment dans une partie consacrée au Harness Engineering : construire un environnement fiable pour les agents de développement.

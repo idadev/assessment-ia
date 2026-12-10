@@ -1,0 +1,32 @@
+From: Alice <alice@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Tue, 17 Nov 2026 09:17:00 +0100
+Message-ID: <neutrino-20261117-03@client.example>
+Subject: [NEUTRINO] Retour sur la page de connexion sans message
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je vous signale un autre souci, sur mon accès personnel à NEUTRINO.
+Après avoir renseigné mes identifiants et validé la connexion, je reviens
+immédiatement sur le même formulaire. Aucun message ne dit si le mot
+de passe est refusé ou si la session a expiré.
+
+J'ai fait deux essais, puis un troisième dans une fenêtre privée.
+Le résultat est identique. En revanche, un ancien onglet laissé ouvert
+hier semble encore connecté : j'y vois mon nom, mais je n'ose pas
+le fermer tant que je ne peux pas ouvrir une nouvelle session.
+
+Je n'ai pas changé mon mot de passe récemment. Je ne sais pas si ce
+problème est lié à la panne générale signalée ce matin ou s'il concerne
+seulement mon compte. Une collègue arrive à ouvrir une nouvelle session.
+
+Pouvez-vous vérifier mon accès ? Je dois reprendre une saisie à 11 h.
+Merci de m'indiquer la marche à suivre sans me demander d'envoyer
+mon mot de passe par email.
+
+Bien cordialement,
+Alice
+

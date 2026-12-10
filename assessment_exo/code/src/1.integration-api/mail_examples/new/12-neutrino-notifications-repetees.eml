@@ -1,0 +1,23 @@
+From: Bob <bob@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Wed, 18 Nov 2026 08:45:00 +0100
+Message-ID: <neutrino-20261118-12@client.example>
+Subject: [NEUTRINO] Plusieurs notifications pour un seul commentaire
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Un collègue a ajouté un seul commentaire à une fiche de notre espace test.
+J'ai reçu sept notifications identiques dans NEUTRINO, espacées de quelques
+secondes. La fiche ne contient pourtant qu'un seul exemplaire du commentaire.
+
+Cela s'est reproduit sur une deuxième fiche. Nous pouvons continuer à travailler,
+mais les alertes répétées rendent les nouvelles demandes difficiles à repérer.
+Je n'ai pas constaté de modification en double des fiches.
+
+Pouvez-vous examiner le problème ? Je préfère garder les notifications actives
+en attendant pour ne pas manquer une vraie demande.
+
+Bob

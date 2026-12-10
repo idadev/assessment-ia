@@ -1,0 +1,29 @@
+From: Alice <alice@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Tue, 17 Nov 2026 08:47:00 +0100
+Message-ID: <neutrino-20261117-01@client.example>
+Subject: [NEUTRINO] Service indisponible depuis 08 h 35 - erreur 502
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Depuis 08 h 35, nous n'arrivons plus à ouvrir l'application cloud NEUTRINO.
+À la place de l'accueil, nous obtenons une page blanche avec le message
+« 502 Bad Gateway ». Même en ouvrant directement un dossier depuis
+un favori, nous retombons sur cette erreur.
+
+Les six personnes présentes dans notre équipe ont le même problème.
+J'ai essayé Chrome puis Firefox, et une collègue a fait un essai depuis
+sa connexion mobile : même résultat. Notre messagerie fonctionne.
+
+Nous devons valider les commandes de la matinée avant 10 h 30 et,
+pour le moment, aucune validation n'est possible. Pouvez-vous nous
+confirmer la prise en charge et nous donner une estimation de reprise ?
+Si un contournement est possible, nous sommes preneurs.
+
+Merci,
+Alice
+Gestion des opérations
+

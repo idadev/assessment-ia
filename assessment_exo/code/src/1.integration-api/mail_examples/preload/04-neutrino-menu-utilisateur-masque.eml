@@ -1,0 +1,32 @@
+From: Bob <bob@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Tue, 17 Nov 2026 09:35:00 +0100
+Message-ID: <neutrino-20261117-04@client.example>
+Subject: [NEUTRINO] Menu utilisateur coupe dans la page des dossiers
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Depuis la nouvelle présentation de NEUTRINO, le menu sous mon avatar
+ne fonctionne plus correctement dans la liste des dossiers.
+Quand je clique sur mes initiales, je vois seulement une petite bande
+sous l'icône ; les entrées « Mon profil » et « Se déconnecter »
+semblent cachées derrière le bandeau de la page.
+
+Cela fonctionne depuis l'accueil. Pour retrouver le problème, il suffit
+d'ouvrir « Dossiers », puis de cliquer sur l'avatar en haut à droite.
+J'utilise Firefox sur Windows avec un zoom à 100 %. Agrandir la fenêtre
+ne change rien. Deux collègues voient le même défaut.
+
+Ce n'est pas une panne complète : nous pouvons encore consulter
+les dossiers. En revanche, je dois revenir à l'accueil chaque fois
+que je veux changer un réglage ou me déconnecter du poste partagé.
+
+Merci de corriger ce menu. Je peux fournir une capture sans données
+de dossier si vous en avez besoin ; je n'ai rien joint à ce message.
+
+Bonne journée,
+Bob
+

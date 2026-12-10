@@ -1,0 +1,30 @@
+# Exemple GitHub.com uniquement. Copier en github.toml (0600, hors Git).
+# Le changement de fichier ne migre pas un périmètre GitLab existant.
+[github]
+token = "TOKEN_FICTIF_A_REMPLACER"
+repositories = [{ id = 123, owner = "example", name = "synthetic-project" }]
+
+[agent]
+username = "support-bot"
+name = "support"
+
+[llm]
+api_key = "CLE_FICTIVE_A_REMPLACER"
+model = "FOURNISSEUR/MODELE_A_CHOISIR"
+budget_usd = "1"
+language = "fr"
+criteria = []
+dedicated = false
+synthetic = true
+
+[service]
+data_dir = "work/daemon"
+checkout_dir = "workdir"
+output_dir = "work/results"
+interval_seconds = 30
+backoff_initial = 2
+backoff_max = 60
+
+# [api]
+# directory = "work/api"
+# readers = [{ uid = 1000, projects = [123] }]

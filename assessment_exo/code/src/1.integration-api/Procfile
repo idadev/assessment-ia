@@ -1,0 +1,2 @@
+web: python -B seed_local_mail.py && exec python -B web_app.py
+mail: ./tmp/go-localmail -smtp 2025 -imap 2993

@@ -1,0 +1,35 @@
+From: Alice <alice@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Tue, 17 Nov 2026 14:10:00 +0100
+Message-ID: <neutrino-20261117-10@client.example>
+In-Reply-To: <neutrino-20261117-01@client.example>
+References: <neutrino-20261117-01@client.example>
+Subject: Re: [NEUTRINO] Service indisponible depuis 08 h 35 - erreur 502
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je reviens sur mon message de ce matin concernant la panne NEUTRINO.
+Nous avons pu accéder à l'application vers 12 h 50 et reprendre
+quelques validations. Malheureusement, depuis 13 h 55, l'erreur
+« 502 Bad Gateway » est revenue pour les six membres de l'équipe.
+
+Le retour de l'accès n'a donc été que temporaire. Merci de ne pas
+considérer notre demande comme résolue sur la base de l'essai de midi.
+Nous avons encore douze commandes à valider avant le départ de 16 h.
+
+Pourriez-vous nous donner un point de situation et nous dire
+si nous devons déclencher notre procédure de travail dégradé ?
+Ce sont les mêmes écrans et le même message d'erreur que ce matin,
+pas un nouveau problème de mot de passe.
+
+Merci,
+Alice
+
+Le 17 novembre 2026 à 08 h 47, Alice écrivait :
+> Depuis 08 h 35, nous n'arrivons plus à ouvrir l'application cloud NEUTRINO.
+> Les six personnes présentes dans notre équipe ont le même problème.
+> Nous devons valider les commandes de la matinée avant 10 h 30.
+

@@ -1,0 +1,33 @@
+From: Alice <alice@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Tue, 17 Nov 2026 10:12:00 +0100
+Message-ID: <neutrino-20261117-05@client.example>
+Subject: [NEUTRINO] Export CSV incomplet alors que le tableau est correct
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Nous avons un problème avec l'export du tableau « Suivi des demandes »
+dans NEUTRINO. À l'écran, les colonnes Référence, Responsable, Statut
+et Date de validation sont bien présentes. Le CSV téléchargé ne contient
+plus que Référence et Statut.
+
+J'avais renommé deux colonnes et changé leur ordre dans ma vue enregistrée
+ce matin. Après avoir enregistré cette vue et rechargé la page, l'affichage
+est toujours correct, mais les colonnes manquent dans l'export.
+J'obtiens le même résultat en ouvrant le fichier dans deux tableurs.
+
+Une vue créée de zéro semble exporter toutes les colonnes. Je ne sais pas
+si cela concerne aussi les vues de mes collègues ; je n'ai testé que
+la mienne. Je n'ai pas joint le fichier puisqu'il contient des données
+de travail.
+
+Nous devons transmettre un état complet avant 16 h. Pouvez-vous nous
+indiquer si nous devons recréer la vue ou s'il existe une autre solution ?
+Nous ne pouvons pas envoyer cet export en l'état.
+
+Merci,
+Alice
+

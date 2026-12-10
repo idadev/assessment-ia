@@ -1,0 +1,25 @@
+From: Alice <alice@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Wed, 18 Nov 2026 09:10:00 +0100
+Message-ID: <neutrino-20261118-13@client.example>
+In-Reply-To: <neutrino-20261117-05@client.example>
+References: <neutrino-20261117-05@client.example>
+Subject: Re: [NEUTRINO] Colonnes manquantes dans l'export CSV
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je complète mon signalement d'hier sur l'export CSV incomplet.
+Ce matin, j'ai refait deux exports depuis la même vue : les colonnes attendues
+sont présentes et les valeurs correspondent aux trois fiches que j'ai comparées.
+
+Nous avons pu transmettre le tableau à notre équipe. Pour notre usage immédiat,
+vous pouvez clôturer cette demande.
+
+Je n'ai testé que cette vue et je ne peux pas confirmer le fonctionnement
+des autres formats d'export. Merci pour votre suivi.
+
+Alice
+

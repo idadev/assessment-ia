@@ -1,0 +1,31 @@
+From: Bob <bob@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Tue, 17 Nov 2026 09:03:00 +0100
+Message-ID: <neutrino-20261117-02@client.example>
+Subject: [NEUTRINO] Le tableau de bord prend presque une minute
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+NEUTRINO est devenu vraiment lent depuis hier après-midi. Mon accueil
+personnel s'affiche normalement, mais dès que je passe sur l'espace
+« Équipe projets », la roue tourne entre 35 et 50 secondes.
+Avant, le changement d'espace prenait deux ou trois secondes.
+
+Pour reproduire : je me connecte, j'ouvre le sélecteur d'espace en haut
+à gauche, puis je choisis « Équipe projets ». Le problème revient
+à chaque changement d'espace, même après une actualisation.
+
+Nous sommes trois à constater ces délais sur des postes différents.
+Il n'y a pas de message d'erreur et nous pouvons finalement travailler,
+mais revenir sur la liste entre deux dossiers devient très pénible.
+J'ai déjà testé une fenêtre privée et redémarré le navigateur.
+
+Pouvez-vous regarder ce qui a changé ? Nous avons une revue de projets
+à 14 h et je préférerais éviter de passer la moitié du temps à attendre.
+
+Bob
+Coordination projets
+

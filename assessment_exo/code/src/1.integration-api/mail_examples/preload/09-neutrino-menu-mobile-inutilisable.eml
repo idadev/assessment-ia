@@ -1,0 +1,31 @@
+From: Bob <bob@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Tue, 17 Nov 2026 13:20:00 +0100
+Message-ID: <neutrino-20261117-09@client.example>
+Subject: [NEUTRINO] Impossible de choisir un espace sur telephone
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Encore un souci d'interface NEUTRINO, cette fois depuis mon téléphone.
+Quand je touche le menu utilisateur puis « Changer d'espace », la liste
+s'ouvre et se referme immédiatement. Impossible de sélectionner
+quoi que ce soit. Sur ordinateur, le changement d'espace fonctionne.
+
+Je suis sur Chrome sous Android, en mode portrait. J'ai fermé les autres
+onglets et essayé le mode paysage : la liste reste parfois visible,
+mais sa partie basse sort de l'écran et je ne peux pas la faire défiler.
+Je n'ai pas encore pu tester sur un autre téléphone.
+
+Ce n'est pas le problème d'autorisation sur « Projet Horizon » signalé
+plus tôt : je veux ici passer sur un autre espace auquel j'ai bien accès
+depuis le PC. Je suis en déplacement et j'en ai besoin pour consulter
+les interventions de l'après-midi.
+
+Existe-t-il un moyen de choisir l'espace sans utiliser ce menu ?
+La version mobile n'est pas utilisable comme ça.
+
+Bob
+

@@ -1,0 +1,25 @@
+From: Alice <alice@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Wed, 18 Nov 2026 10:00:00 +0100
+Message-ID: <neutrino-20261118-15@client.example>
+Subject: [NEUTRINO] Une echeance apparait la veille dans le calendrier
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Sur une fiche de test, j'ai enregistré l'échéance au 20 novembre.
+Après réouverture, le champ de la fiche indique toujours le 20, mais la tuile
+du calendrier affiche le 19 novembre.
+
+J'observe le même décalage sur deux nouvelles fiches. Une collègue voit aussi
+le 19 dans le calendrier ; nous n'avons pas changé nos préférences horaires.
+Je ne sais pas quelle date serait utilisée pour les rappels.
+
+Nous avons une dizaine d'échéances à préparer pour vendredi. Dans l'immédiat,
+nous vérifions les fiches une par une, sans modifier les dates pour compenser.
+Pouvez-vous nous dire quel affichage fait référence ?
+
+Alice
+

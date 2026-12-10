@@ -1,0 +1,9 @@
+/gitlab.toml
+/github.toml
+/work/
+/workdir/
+/tmp/
+/__pycache__/
+/test/__pycache__/
+/test/legacy/__pycache__/
+/.env

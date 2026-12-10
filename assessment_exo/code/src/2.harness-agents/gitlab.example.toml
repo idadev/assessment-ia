@@ -1,0 +1,38 @@
+# Exemple fictif : copier en gitlab.toml, permissions 0600, hors suivi Git.
+# gitlab_agent.py démarre le daemon, sans sélection manuelle d'une MR.
+[gitlab]
+url = "https://gitlab.example"
+token = "TOKEN_FICTIF_A_REMPLACER"
+# Tous les tickets et MR de ces projets sont découverts, puis filtrés par admission.
+projects = [123]
+
+[agent]
+username = "support_bot"
+name = "support"
+
+[llm]
+api_key = "CLE_FICTIVE_A_REMPLACER"
+model = "FOURNISSEUR/MODELE_A_CHOISIR"
+# Plafond partagé, persistant, entre toutes les conversations. Aucun reset.
+budget_usd = "1"
+language = "fr"
+# Critères métier explicites facultatifs ; aucune règle manquante n'est inventée.
+criteria = []
+# À confirmer uniquement pour une clé dédiée plafonnée sans reset.
+dedicated = false
+synthetic = true
+
+[service]
+# Chemins relatifs à ce fichier, racines disjointes, privées (0700).
+data_dir = "work/daemon"
+checkout_dir = "workdir"
+output_dir = "work/results"
+interval_seconds = 30
+backoff_initial = 2
+backoff_max = 60
+
+# Consultation locale facultative, désactivée si [api] est absente.
+# Préprovisionner le répertoire, détenu par le compte de service, mode 0710.
+# [api]
+# directory = "work/api"
+# readers = [{ uid = 1000, projects = [123] }]

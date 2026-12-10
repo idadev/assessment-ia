@@ -1,0 +1,25 @@
+From: Bob <bob@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Wed, 18 Nov 2026 09:35:00 +0100
+Message-ID: <neutrino-20261118-14@client.example>
+Subject: [NEUTRINO] Invitation annoncee expiree des son ouverture
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Nous essayons d'ajouter une personne à un nouvel espace de démonstration.
+L'invitation envoyée à 09 h 20 a été ouverte deux minutes après :
+NEUTRINO affiche « invitation expirée ».
+
+Une seconde invitation créée à 09 h 26 donne le même résultat. La personne
+peut se connecter à son compte, mais ne voit pas ce nouvel espace.
+Les membres déjà présents y accèdent normalement.
+
+La séance d'accueil est prévue cet après-midi. Pouvez-vous vérifier ce parcours ?
+Je n'envoie ni lien d'invitation ni identifiant personnel dans ce message.
+Ce n'est pas le problème d'accès à notre ancien espace signalé hier.
+
+Bob
+

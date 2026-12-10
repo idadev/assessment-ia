@@ -1,0 +1,24 @@
+From: Bob <bob@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Wed, 18 Nov 2026 10:25:00 +0100
+Message-ID: <neutrino-20261118-16@client.example>
+Subject: [NEUTRINO] Le tri de la liste change apres ouverture d'une fiche
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Dans la liste des demandes, je trie par date de modification décroissante.
+Quand j'ouvre une fiche puis reviens à la liste, les lignes sont de nouveau
+classées par titre. La flèche de tri reste pourtant affichée sur la date.
+
+Je peux remettre le tri voulu en cliquant deux fois sur la colonne.
+Les fiches restent accessibles et je n'ai pas constaté de perte de données.
+Le souci se produit dans mon navigateur de bureau, sur deux espaces.
+
+Ce n'est pas bloquant aujourd'hui, mais cela rallonge notre revue quotidienne.
+Pouvez-vous enregistrer cette anomalie d'affichage ?
+
+Bob
+

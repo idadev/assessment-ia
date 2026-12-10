@@ -1,0 +1,25 @@
+From: Bob <bob@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Wed, 18 Nov 2026 14:00:00 +0100
+Message-ID: <neutrino-20261118-20@client.example>
+Subject: [NEUTRINO] Impossible d'atteindre Valider avec le clavier
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Lors d'un essai de navigation au clavier, je peux parcourir les champs
+d'une demande avec la touche Tabulation, mais le bouton « Valider »
+est sauté. Le focus passe directement au lien d'aide en bas de page.
+
+Avec la souris, le bouton fonctionne. Avec Majuscule et Tabulation,
+je ne parviens pas davantage à l'atteindre. J'ai reproduit cela sur
+deux nouvelles demandes, sans extension de navigateur.
+
+Cette étape empêche de terminer le parcours uniquement au clavier.
+Pourriez-vous prévoir une correction ou un accès clavier équivalent ?
+Ce signalement est distinct du menu mobile évoqué hier.
+
+Bob
+

@@ -1,0 +1,25 @@
+From: Alice <alice@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Wed, 18 Nov 2026 13:10:00 +0100
+Message-ID: <neutrino-20261118-19@client.example>
+Subject: [NEUTRINO] Apercu avant impression presque vide
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+La fiche récapitulative est complète à l'écran, mais l'aperçu avant impression
+ne montre que son titre et une grande page blanche. L'enregistrement en PDF
+depuis le navigateur produit le même document incomplet.
+
+J'ai essayé deux fiches, avec et sans commentaires. Les champs de résumé
+et de statut ne sont jamais visibles dans l'aperçu.
+L'export CSV fonctionne de mon côté : il s'agit d'un autre parcours.
+
+Nous pouvons consulter les fiches en ligne et avons une solution provisoire
+pour la réunion de demain. Merci d'examiner l'impression sans modifier
+le contenu des fiches.
+
+Alice
+

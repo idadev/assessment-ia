@@ -1,0 +1,32 @@
+From: Bob <bob@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Tue, 17 Nov 2026 11:46:00 +0100
+Message-ID: <neutrino-20261117-08@client.example>
+Subject: [NEUTRINO] Acces refuse a mon espace projet depuis ce matin
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je peux me connecter à NEUTRINO, mais l'espace « Projet Horizon »
+auquel j'accédais encore hier me renvoie « Accès refusé - 403 ».
+Il apparaît toujours dans ma liste des espaces.
+
+Le responsable du projet me confirme qu'il voit encore mon compte
+dans les membres avec un accès en modification. Lui peut ouvrir
+les documents ; de mon côté, même la consultation est refusée.
+Mes autres espaces fonctionnent normalement.
+
+J'ai essayé de me déconnecter puis de me reconnecter, ainsi que
+d'ouvrir l'espace depuis son lien direct. Aucun changement.
+Je ne connais pas la cause et je ne sais pas si d'autres membres
+sont concernés.
+
+J'ai besoin de consulter le planning pour la réunion de 13 h 30.
+Pouvez-vous vérifier les droits de mon compte sur cet espace,
+sans modifier les accès des autres projets ?
+
+Merci,
+Bob
+

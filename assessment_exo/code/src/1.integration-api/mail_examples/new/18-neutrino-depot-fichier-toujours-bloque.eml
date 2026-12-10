@@ -1,0 +1,27 @@
+From: Bob <bob@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Wed, 18 Nov 2026 11:30:00 +0100
+Message-ID: <neutrino-20261118-18@client.example>
+In-Reply-To: <neutrino-20261117-06@client.example>
+References: <neutrino-20261117-06@client.example>
+Subject: Re: [NEUTRINO] Le depot reste bloque apres un nouvel essai
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+Je complète ma demande d'hier sur les dépôts de fichiers bloqués à 100 %.
+Nous avons refait l'essai ce matin avec un seul petit document texte
+dans un dossier de démonstration : le résultat est identique.
+
+La barre atteint 100 %, puis l'écran reste sur « finalisation ».
+Après cinq minutes et un rechargement de la page, le document n'est pas présent.
+Le même essai avec un autre navigateur donne le même résultat.
+
+Nous ne pouvons toujours pas déposer les pièces de notre revue de 15 h.
+Merci de garder la demande ouverte. Ce nouvel essai ne constitue pas
+une confirmation de rétablissement.
+
+Bob
+

@@ -1,0 +1,32 @@
+From: Bob <bob@client.example>
+To: Support NEUTRINO <support@service.example>
+Date: Tue, 17 Nov 2026 10:40:00 +0100
+Message-ID: <neutrino-20261117-06@client.example>
+Subject: [NEUTRINO] Depot termine a 100 % mais fichiers manquants
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour,
+
+J'essaie de déposer les documents d'un dossier dans l'espace cloud NEUTRINO.
+Le transfert atteint 100 %, puis reste sur « Finalisation des fichiers »
+pendant plus de dix minutes, sans message d'erreur.
+
+Mon répertoire de départ contient 24 PDF, pour environ 18 Mo au total.
+Après actualisation de NEUTRINO, je n'en retrouve que 21. Les trois
+absents ne sont pas forcément les mêmes lorsque je recommence.
+Un PDF envoyé seul passe en revanche correctement.
+
+J'ai gardé les originaux sur mon poste. Je préfère ne plus relancer
+le dépôt complet, car j'ai maintenant peur de créer des doublons parmi
+les fichiers déjà présents. Je suis le seul à avoir fait ces essais.
+
+Le dossier doit être disponible pour une relecture à 15 h.
+Pouvez-vous vérifier si la finalisation continue en arrière-plan
+ou si le transfert a réellement échoué ? Comment reprendre proprement
+les fichiers manquants ?
+
+Merci d'avance,
+Bob
+
